@@ -21,8 +21,8 @@ const SITE = {
   // Individual project pages — shown in the Projects dropdown.
   projects: [
     { label: 'Atlas',                   href: 'project-atlas.html' },
-    { label: 'Robotic Arm',             href: 'project-normal-arm.html' },
     { label: 'eVTOL Drone',             href: 'project-evtol.html' },
+    { label: 'Robotic Arm',             href: 'project-normal-arm.html' },
     { label: 'James Webb Lamp',         href: 'project-webb-lamp.html' },
     { label: 'UH 88″ Weather Sensor',   href: 'project-uh88-weather.html' },
     { label: 'Additive Pump Subsystem', href: 'project-soma-pump.html' },

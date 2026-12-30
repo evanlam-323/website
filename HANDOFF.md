@@ -12,12 +12,13 @@ Context for another chat/session to continue the work. Delete this file when don
   - **`python -m http.server 8123`** — plain static (config **`portfolio`**). Works, but the trimmer falls back to download instead of auto-saving.
   - `.claude/launch.json` (git-ignored, local-only) also has `portfolio-alt` 8137, `site-preview` 8150, `photo-organizer` 8199.
 
-## Current state (Dec 27 2026, assets at `?v=53`): read this first, it overrides anything older below
+## Current state (Dec 27 2026, assets at `?v=54`): read this first, it overrides anything older below
 - **Look:** the original dark and orange theme, all in `css/style.css`. Home grid: two per row with the right column set lower (one per row on phones), newest project first, `is-wip` on a chip makes it yellow, `is-paused` grey; the photo zooms on hover inside its frame.
 - **Project order** lives in three places: the cards in `index.html`, `SITE.projects` in `js/main.js`, and each page's "Next project" link.
-- **Pages:** atlas, normal-arm, evtol, webb-lamp, uh88-weather, soma-pump, rose-arm, mini-bridge, steel-bridge, stair-robot, first.
+- **Pages:** atlas, evtol, normal-arm, webb-lamp, uh88-weather, soma-pump, rose-arm, mini-bridge, steel-bridge, stair-robot, first.
 - **"How it was built" story:** `data-layout="story"` on the `.process-pile` section, built by `initProcessStory()`. Each `process-N.k` row in `js/photos.js` is one print; `title`/`desc` are the words beside it. A page with no process rows hides the section (Atlas, for now).
 - **After adding or replacing a photo or clip, run `python optimize-media.py`** and commit `media/` + `js/media.js`. Prefer new filenames: `vercel.json` lets browsers keep media for a week.
+- **Link preview:** `link-preview.jpg` (1200×630), named in the `og:` tags at the top of every page with the full `evanlam.vercel.app` address. Update those if the domain changes.
 - **Smoothness:** scrolling is the browser's own (the Lenis library was removed on request); clips load and play only once scrolling rests; the 3D viewer loads only when near; Chrome and Edge prerender the page you point at.
 
 ## Architecture / conventions (read before editing)

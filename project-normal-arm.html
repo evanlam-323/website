@@ -4,12 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Robotic Arm — Evan Lam</title>
-  <meta name="description" content="Hi-pot testing with an Anvil robot and a fabricated mount for a larger robot arm, and safer control software for a UR3e, at Normal Robotics." />
+  <meta name="description" content="Hi-pot testing with an Anvil robot and a fabricated mount for a larger robot arm, and safer control software for a UR3e, at Form Industries." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Robotic Arm — Evan Lam" />
+  <meta property="og:description" content="Hi-pot testing with an Anvil robot and a fabricated mount for a larger robot arm, and safer control software for a UR3e, at Form Industries." />
+  <meta property="og:url" content="https://evanlam.vercel.app/project-normal-arm.html" />
+  <meta property="og:image" content="https://evanlam.vercel.app/link-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Evan Lam, mechanical engineering student at UH Mānoa" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&family=Caveat:wght@600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=53" />
-  <script src="js/loader.js?v=53"></script>
+  <link rel="stylesheet" href="css/style.css?v=54" />
+  <script src="js/loader.js?v=54"></script>
 </head>
 <body data-page="project" data-project="normal-arm">
 
@@ -18,7 +27,7 @@
   <main class="section-dark grid-bg">
     <div class="page-hero">
       <a class="back-link" href="index.html#work">← Back to Work</a>
-      <p class="eyebrow">Normal Robotics</p>
+      <p class="eyebrow">Form Industries</p>
       <h1>Robotic Arm</h1>
       <p>I worked with an Anvil robot on hi-pot testing, fabricated a rolling mount for a larger robot arm, and added safer controls to the software that runs a smaller one.</p>
     </div>
@@ -37,7 +46,7 @@
           <p>The second part of the work was the mount: an aluminum extrusion frame with a flat plate on top and locking casters below, so the larger arm and its controller can roll around the shop together.</p>
 
           <h2 class="overview-sub">Control software</h2>
-          <p>The smaller arm, a UR3e with a Robotiq gripper, is driven from a web page on a laptop. I started from <a href="https://github.com/Nwenzel28/ur-arms" target="_blank" rel="noopener">Nicholas Wenzel’s control panel</a> and added:</p>
+          <p>The smaller arm, a UR3e with a Robotiq gripper, is driven from a web page on a laptop. We worked from a former coworker’s control panel. Most of the know-how was passed down to us, and the code ran on other Raspberry Pis. Our version includes:</p>
           <ul class="overview-list">
             <li><strong>Safer jogging.</strong> The arm used to fault when it was moved from a fully straight pose. The page now looks about 2 cm ahead, ten times a second, and stops before a bad pose or before any joint has to turn faster than 30° per second.</li>
             <li><strong>Checked homing.</strong> The arm unfolds first, then turns its wrist one joint at a time so the gripper stays clear of the forearm. It reads the real joint angles at every stage and stops if something is off.</li>
@@ -45,13 +54,12 @@
             <li><strong>Leader and follower.</strong> Moving the UR3e by hand drives a simulated, larger UR10e, with pick-and-place and path recording.</li>
             <li><strong>Camera check for brazing.</strong> A Python tool that learns from a few good runs, then marks each brazed joint good, redo, or check by eye.</li>
           </ul>
-          <p><a href="https://github.com/evanlam-323/Form-industries-Robotics" target="_blank" rel="noopener">See the code on GitHub →</a></p>
         </div>
 
         <aside class="project-specs">
           <h3>Specifications</h3>
           <dl>
-            <div class="spec-row"><dt>Organization</dt><dd>Normal Robotics</dd></div>
+            <div class="spec-row"><dt>Organization</dt><dd>Form Industries</dd></div>
             <div class="spec-row"><dt>Robots</dt><dd>Anvil robot, two Universal Robots arms (one a UR3e)</dd></div>
             <div class="spec-row"><dt>Process</dt><dd>Robot testing, laser cutting, assembly</dd></div>
             <div class="spec-row"><dt>Software</dt><dd>JavaScript, Python, URScript</dd></div>
@@ -107,14 +115,14 @@
 
       <div class="project-next">
         <span class="label">Next Project</span>
-        <a href="project-evtol.html">eVTOL Drone →</a>
+        <a href="project-webb-lamp.html">James Webb Lamp →</a>
       </div>
     </div>
   </main>
 
   <div id="footer-mount"></div>
-  <script src="js/media.js?v=53"></script>
-  <script src="js/photos.js?v=53"></script>
-  <script src="js/main.js?v=53"></script>
+  <script src="js/media.js?v=54"></script>
+  <script src="js/photos.js?v=54"></script>
+  <script src="js/main.js?v=54"></script>
 </body>
 </html>
