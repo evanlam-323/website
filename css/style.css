@@ -73,8 +73,8 @@ ul { list-style: none; }
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 100;
-  background: rgba(10,10,11,.82);
-  backdrop-filter: blur(14px);
+  /* near-solid instead of a live blur, which re-blurs the page on every scrolled frame */
+  background: rgba(10,10,11,.95);
   border-bottom: 1px solid var(--line);
   transform: translateY(-105%);
   opacity: 0;
@@ -84,7 +84,6 @@ ul { list-style: none; }
 /* landing page: bar is see-through over the hero, then fills in on scroll */
 .site-header.is-transparent {
   background: transparent;
-  backdrop-filter: none;
   border-bottom-color: transparent;
 }
 
@@ -431,14 +430,20 @@ ul { list-style: none; }
 .work-grid {
   margin-top: clamp(40px, 7vw, 90px);
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(24px, 4vw, 56px);
 }
 .project {
+  min-width: 0;
   cursor: pointer;
   display: block;
 }
+/* two per row, the right-hand column sitting lower */
 .project:nth-child(even) { margin-top: 70px; }
+.work-grid a[href="project-atlas.html"] .project-thumb, .work-grid a[href="project-evtol.html"] .project-thumb,
+body[data-project="atlas"] .project-cover, body[data-project="evtol"] .project-cover { background: #fff; }
+.work-grid a[href="project-atlas.html"] .thumb-img, .work-grid a[href="project-evtol.html"] .thumb-img { object-fit: contain; padding: 44px 12px 12px; }
+.work-grid a[href="project-normal-arm.html"] .thumb-img { object-position: center 24%; }
 .project-thumb {
   position: relative;
   aspect-ratio: 4 / 3;
@@ -463,18 +468,28 @@ ul { list-style: none; }
 }
 .project:hover .project-thumb::after { opacity: .12; }
 /* auto-filling thumbnail image (drops in when images/<slug>.jpg exists) */
-.project-thumb .thumb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+.project-thumb .thumb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; transition: transform .5s var(--ease); }
+/* the photo zooms inside its frame; the card itself never changes size */
+@media (hover: hover) { .project:hover .thumb-img { transform: scale(1.06); } }
+.project:focus-visible .thumb-img { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .project .thumb-img { transition: none; transform: none !important; } }
 /* rose-arm card frames the rover on the right of the shot */
 .work-grid a[href="project-rose-arm.html"] .thumb-img { object-position: 72% center; }
 /* mini-bridge card: portrait cover — drop down to frame the arched bridge */
 .work-grid a[href="project-mini-bridge.html"] .thumb-img { object-position: center 66%; }
 .project-thumb .thumb-icon { position: relative; z-index: 0; }
+/* a project with no photos or page yet: the icon is the picture */
+.project--icon { cursor: default; }
+.project--icon .project-thumb svg { width: 38%; opacity: 1; color: #0b0b0c; }
 /* result-metric chip */
 .project-thumb .project-metric {
   position: absolute; top: 16px; right: 16px; z-index: 3;
   font-family: var(--font-mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase;
   color: #fff; background: var(--accent); padding: 6px 10px;
 }
+/* still being built: yellow, so it stands apart from results */
+.project-thumb .project-metric.is-wip { background: #ffc83d; color: #0b0b0c; }
+.project-thumb .project-metric.is-paused { background: #d6d5d0; color: #0b0b0c; }
 
 /* work-section discipline filters (light background) */
 .work-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
@@ -891,6 +906,8 @@ body[data-project="stair-robot"] .project-cover img { object-position: center 60
    pump heads land centered in the banner rather than the desk clutter above */
 body[data-project="soma-pump"] .project-cover img { object-position: center 64%; }
 .project-cover.is-empty img { display: none; }
+body[data-project="atlas"] .project-cover img, body[data-project="evtol"] .project-cover img { object-fit: contain; padding: 2.5%; }
+body[data-project="normal-arm"] .project-cover img { object-position: center 24%; }
 
 .project-body {
   display: grid; grid-template-columns: 1.5fr .8fr; gap: clamp(30px, 5vw, 70px);
@@ -951,17 +968,24 @@ body[data-project="soma-pump"] .project-cover img { object-position: center 64%;
   color: var(--text-dim2); font-family: var(--font-mono); font-size: .68rem;
   letter-spacing: .1em; text-transform: uppercase; margin: -30px 0 10px;
 }
-.process-pile .pile { position: relative; padding-bottom: clamp(40px, 8vw, 100px); }
+.process-pile .pile { position: relative; margin-bottom: clamp(40px, 8vw, 100px); }
+/* One sticky stage holds every card in the same grid cell; initProcessPile makes
+   .pile taller than it, and that extra height is the scroll that drops the cards. */
+.pile-stage { position: sticky; top: 90px; display: grid; justify-items: center; align-items: center; }
 .pile-card {
-  position: sticky;
-  width: min(100%, 480px);
-  margin: 0 auto 30px;
+  grid-area: 1 / 1;
+  position: relative;
+  /* narrower on short windows, so a whole card always fits on screen */
+  width: min(100%, 480px, max(300px, calc((100vh - 360px) * 1.333)));
   opacity: 0;                 /* JS (initProcessPile) drives opacity + transform on scroll */
   transform-origin: center 40%;
-  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
-/* All cards pin at the SAME spot (JS sets `top`) and stack by z-index, so each
-   one lands fully on top of the last — no next-card preview showing through.
+.pile:not(.is-flat) .pile-card { will-change: transform, opacity; }
+/* plain list: #edit, reduced motion, or a screen too short for a whole card */
+.pile.is-flat .pile-stage { position: static; display: block; }
+.pile.is-flat .pile-card { margin: 0 auto 30px; }
+/* Cards share one spot and stack by z-index, so each lands on top of the last.
    Only the per-card tilt lives here; the scroll-driven scale/opacity is in JS. */
 .pile-card:nth-child(1) { z-index: 1; --tilt: -2.6deg; }
 .pile-card:nth-child(2) { z-index: 2; --tilt: 2.2deg;  }
@@ -977,11 +1001,7 @@ body[data-project="soma-pump"] .project-cover img { object-position: center 64%;
    is fully visible and clickable. The scroll-driven pinned stack only exposes
    the front card and fades the rest on a live re-render — which made captions
    un-editable on back cards and the whole pile appear to vanish mid-edit. */
-body.editing-captions .pile-card {
-  position: relative;
-  top: auto !important;
-  opacity: 1 !important;
-}
+body.editing-captions .pile-card { opacity: 1 !important; }
 
 .card-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--bg-2); }
 .card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
@@ -993,6 +1013,105 @@ body[data-project="stair-robot"] .pile-card[data-slot="process-1"] .card-media i
 .media-ph { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 8px; color: var(--text-dim2); }
 .media-ph svg { width: 40px; opacity: .3; }
 .media-ph span { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em; }
+
+.project-overview .overview-sub { margin-top: 44px; }
+.overview-list { list-style: disc; margin: 0 0 18px; padding-left: 20px; display: grid; gap: 12px; color: var(--text-dim); max-width: 62ch; line-height: 1.65; }
+.overview-list li::marker { color: var(--accent); }
+.overview-list strong { color: #fff; font-weight: 600; }
+.project-overview a { color: #fff; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.project-overview a:hover { color: var(--accent); }
+
+/* ===== process as a story: polaroids left, words right (initProcessStory) ===== */
+/* tilted prints may poke past the screen edge; never let that widen the page */
+.process-pile[data-layout="story"] { overflow-x: clip; }
+.story { position: relative; margin-bottom: clamp(40px, 8vw, 100px); }
+.story-stage {
+  position: sticky; height: calc(100vh - var(--head, 72px)); height: calc(100svh - var(--head, 72px));
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px); align-items: center;
+}
+.story-photos { display: grid; place-items: center; --h: min(540px, calc(100vh - var(--head, 72px) - 200px)); }
+.story-shot {
+  --pad: 16px; --ink: #26292f;
+  grid-area: 1 / 1; position: relative; margin: 0; padding: var(--pad) var(--pad) 0; background: #fbfaf7;
+  /* as large as fits, in the photo's own shape */
+  width: min(100%, calc(var(--h) * var(--r) + 2 * var(--pad)));
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .5);
+  opacity: 0; visibility: hidden; pointer-events: none; will-change: transform, opacity;
+}
+.story-shot.is-front { pointer-events: auto; }
+.story-frame { aspect-ratio: var(--r); background: #1a1a1d var(--blur, none) center / cover no-repeat; overflow: hidden; }
+.story-frame img, .story-frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.story-frame { box-shadow: 0 0 0 1px rgba(0, 0, 0, .14); }
+/* the deep bottom edge of an instant photo, written on by hand */
+.story-shot figcaption {
+  min-height: 84px; padding: 8px 6px 14px; display: grid; place-items: center; text-align: center;
+  color: var(--ink); font-family: "Caveat", "Segoe Print", "Bradley Hand", cursive; font-weight: 600;
+  font-size: 1.65rem; line-height: 1.05; text-wrap: balance;
+}
+/* smaller hand for long captions */
+.story-shot figcaption.is-long { font-size: 1.25rem; }
+/* kinds of print, dealt out in turn by initProcessStory */
+.story-shot[data-print="taped"], .story-shot[data-print="cream"] { background: #f1e6cd; --ink: #4a3626; }
+.story-shot[data-print="black"] { background: #1b1b1e; --ink: #f4f1e8; box-shadow: 0 22px 44px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .16); }
+.story-shot[data-print="corners"] { --ink: #1f4aa8; }
+.story-shot[data-print="taped"]::before, .story-shot[data-print="corners"]::before, .story-shot[data-print="corners"]::after {
+  content: ""; position: absolute; z-index: 1; width: 104px; height: 28px; pointer-events: none;
+  background: rgba(226, 205, 150, .82); box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
+.story-shot[data-print="taped"]::before { top: -14px; left: 50%; transform: translateX(-50%) rotate(-3deg); }
+.story-shot[data-print="corners"]::before { top: -4px; left: -30px; width: 88px; transform: rotate(-42deg); }
+.story-shot[data-print="corners"]::after { top: -4px; right: -30px; width: 88px; transform: rotate(42deg); }
+.story-words { display: grid; align-items: center; }
+.story-copy {
+  grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(16px);
+  transition: opacity .25s ease, transform .45s var(--ease), visibility 0s .25s;
+}
+.story-copy.is-current {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .4s ease .12s, transform .5s var(--ease) .12s, visibility 0s;
+}
+.story-num { font-family: var(--font-display); font-weight: 900; color: var(--accent); font-size: clamp(2.4rem, 4.5vw, 4rem); line-height: 1; }
+.story-copy h3 {
+  font-family: var(--font-display); font-weight: 800; text-transform: uppercase; color: #fff;
+  font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1.05; margin: 14px 0 16px; text-wrap: balance;
+}
+.story-text { color: #b4b4b8; font-size: 1.05rem; line-height: 1.65; max-width: 44ch; }
+.story-rail { display: flex; flex-wrap: wrap; margin: 30px 0 0 -4px; }
+/* 24px tall target around a thin bar; a wider gap starts each chapter */
+.story-dot { width: 22px; height: 24px; padding: 0 3px; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
+.story-dot.is-first:not(:first-child) { margin-left: 10px; }
+.story-dot::before { content: ""; height: 3px; background: rgba(255, 255, 255, .2); transition: background .25s ease; }
+.story-dot.is-done::before { background: rgba(255, 255, 255, .55); }
+.story-count { flex-basis: 100%; padding-left: 4px; margin-top: 6px; color: var(--text-dim); font-family: var(--font-mono); font-size: .74rem; }
+.story-dot:hover::before { background: #fff; }
+.story-dot.is-active::before { background: var(--accent); }
+.story-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .story-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 26px; align-content: center; }
+  .story-photos { --h: min(40vh, 400px); --h: min(calc(100svh - var(--head, 72px) - 340px), 420px); height: calc(var(--h) + 92px); padding: 0 10px; }
+  .story-shot { --pad: 12px; }
+  .story-shot figcaption { min-height: 70px; font-size: 1.4rem; }
+  .story-shot figcaption.is-long { font-size: 1.1rem; line-height: 1; }
+  .story-words { align-items: start; }
+  .story-num { font-size: 1.5rem; }
+  .story-copy h3 { font-size: 1.35rem; margin: 6px 0 8px; }
+  .story-text { font-size: .95rem; line-height: 1.5; }
+  .story-rail { margin-top: 14px; }
+  .story-dot { width: 18px; }
+  .story-dot.is-first:not(:first-child) { margin-left: 6px; }
+}
+/* phone on its side */
+@media (max-height: 480px) and (orientation: landscape) {
+  .story-photos { --h: calc(100vh - var(--head, 72px) - 100px); }
+  .story-shot { --pad: 7px; }
+  .story-shot figcaption { min-height: 36px; padding: 4px 2px 6px; font-size: 1.05rem; line-height: 1; }
+  .story-num { font-size: 1.5rem; }
+  .story-copy h3 { font-size: 1.3rem; margin: 6px 0; }
+  .story-text { font-size: .9rem; line-height: 1.5; }
+  .story-rail { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .story-copy, .story-copy.is-current { transition: none; } }
 
 /* --- Polaroid skin (RoSE) --- */
 .process-pile--polaroid .pile-card {
@@ -1155,12 +1274,12 @@ body[data-project="stair-robot"] .pile-card[data-slot="process-1"] .card-media i
 .gallery-hint code { font-family: var(--font-mono); font-size: .82em; color: var(--accent); }
 .gallery-grid {
   margin-top: 26px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 14px;
+  columns: 4 220px;
+  column-gap: 14px;
 }
+.gallery-section[hidden], .process-section[hidden] { display: none; }
 .gallery-item {
-  position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden;
+  position: relative; margin: 0 0 14px; break-inside: avoid; aspect-ratio: var(--r, 1.333); overflow: hidden;
   border: 1px solid var(--line); background: var(--bg-2); cursor: pointer;
   transition: border-color .25s var(--ease), transform .25s var(--ease);
 }
@@ -1500,9 +1619,9 @@ body[data-project="stair-robot"] .pile-card[data-slot="process-1"] .card-media i
   .research-body { grid-template-columns: 1fr; }
   .filter-list { flex-direction: row; flex-wrap: wrap; gap: 10px 22px; }
   .filter-divider, .stats { display: none; }
-  .work-grid, .reco-grid, .about-grid, .about-hero { grid-template-columns: 1fr; }
+  .reco-grid, .about-grid, .about-hero { grid-template-columns: 1fr; }
   .about-photo { max-width: 440px; }
-  .project:nth-child(even) { margin-top: 0; }
+  .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rtable-head { display: none; }
   .rrow { grid-template-columns: 1fr; gap: 6px; }
   .rrow .r-id { display: none; }
@@ -1512,8 +1631,14 @@ body[data-project="stair-robot"] .pile-card[data-slot="process-1"] .card-media i
   .step { grid-template-columns: 60px 1fr; gap: 18px; }
 }
 @media (max-width: 560px) {
+  .work-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .project:nth-child(even) { margin-top: 0; }
+  .research-title { font-size: clamp(1.7rem, 9.6vw, 3rem); }   /* one long word: fit it to the screen */
   .nav { gap: 18px; }
-  .nav a { font-size: .72rem; letter-spacing: .1em; }
+  .nav { gap: 13px; }
+  .nav a { font-size: .66rem; letter-spacing: .04em; }
+  .logo { font-size: .95rem; white-space: nowrap; }
+  .header-inner { gap: 12px; }
   .footer-bottom-inner { flex-direction: column; }
 
   /* Kill the sideways scroll: work-grid cards were holding a ~480px
@@ -1562,12 +1687,9 @@ body[data-project="stair-robot"] .pile-card[data-slot="process-1"] .card-media i
    which is exactly why this looked like a "desktop-only" arrow bug. The heavy
    media inside the pile is already deferred via .pager-slide.
    ========================================================= */
-.project,
-.pager-slide,
-.gallery-item {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 480px;
-}
+/* Not .project or .pager-slide either: their guessed height was swapped for the
+   real one mid-scroll, which moved everything below and threw the pile off. */
+
 
 /* Respect users who ask for less motion / work. */
 @media (prefers-reduced-motion: reduce) {

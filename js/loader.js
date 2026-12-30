@@ -49,42 +49,37 @@
   function run() {
     var bar = el.querySelector('.site-loader__bar span');
 
-    // Make every image on the page decode off the main thread.
-    var imgs = [].slice.call(document.querySelectorAll('img'));
-    imgs.forEach(function (i) { try { i.decoding = 'async'; } catch (e) {} });
-
-    // Collect unique sources to warm, capped so we never wait on
-    // the full gallery — just what a visitor sees first.
-    var srcs = [];
-    imgs.forEach(function (i) {
-      var s = i.currentSrc || i.getAttribute('src');
-      if (s && srcs.indexOf(s) === -1) srcs.push(s);
+    // Wait on the page's own images (never a second copy of them): whatever is
+    // on the first screens, i.e. everything not marked lazy, plus the first
+    // process photos. main.js keeps loading the rest after the splash clears.
+    var imgs = [].slice.call(document.querySelectorAll('img')).filter(function (i) {
+      return i.getAttribute('src') && i.getAttribute('aria-hidden') !== 'true' && !i.closest('.lightbox');
     });
-    srcs = srcs.slice(0, MAX_IMGS);
+    var eager = imgs.filter(function (i) { return i.loading !== 'lazy'; });
+    var first = [].slice.call(document.querySelectorAll('.pile-card img, .story-shot img')).slice(0, 3);
+    first.forEach(function (i) { i.loading = 'eager'; });
+    var wait = eager.concat(first).slice(0, MAX_IMGS);
 
-    var total = srcs.length || 1, loaded = 0;
-    function bump() {
-      loaded++;
-      if (bar) bar.style.width = Math.min(100, Math.round(loaded / total * 100)) + '%';
-    }
-
-    var all = srcs.map(function (src) {
+    var total = wait.length || 1, loaded = 0;
+    Promise.all(wait.map(function (im) {
       return new Promise(function (res) {
-        var im = new Image();
-        im.onload = im.onerror = function () { bump(); res(); };
-        im.src = src;
-        if (im.complete) { bump(); res(); }
+        function ok() {
+          loaded++;
+          if (bar) bar.style.width = Math.min(100, Math.round(loaded / total * 100)) + '%';
+          res();
+        }
+        if (im.complete) return ok();
+        im.addEventListener('load', ok, { once: true });
+        im.addEventListener('error', ok, { once: true });
       });
-    });
-
-    Promise.all(all).then(hide);
+    })).then(hide);
     setTimeout(hide, MAX_WAIT); // hard cap — always clears the splash
   }
 
-  // main.js (end of <body>) injects project media, so wait for the
-  // parsed DOM before collecting sources.
+  // main.js places the project media on DOMContentLoaded too, so let it finish
+  // before collecting images.
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run);
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 0); });
   } else {
     run();
   }

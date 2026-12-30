@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robotic Arm — Evan Lam</title>
+  <meta name="description" content="Hi-pot testing with an Anvil robot and a fabricated mount for a larger robot arm, and safer control software for a UR3e, at Normal Robotics." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&family=Caveat:wght@600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=53" />
+  <script src="js/loader.js?v=53"></script>
+</head>
+<body data-page="project" data-project="normal-arm">
+
+  <div id="header-mount"></div>
+
+  <main class="section-dark grid-bg">
+    <div class="page-hero">
+      <a class="back-link" href="index.html#work">← Back to Work</a>
+      <p class="eyebrow">Normal Robotics</p>
+      <h1>Robotic Arm</h1>
+      <p>I worked with an Anvil robot on hi-pot testing, fabricated a rolling mount for a larger robot arm, and added safer controls to the software that runs a smaller one.</p>
+    </div>
+
+    <div class="wrap">
+      <div class="project-cover" data-photo-cover>
+        <img alt="" onerror="this.closest('.project-cover').classList.add('is-empty'); this.remove();" />
+        <span class="tag">FIG. 01 — BOTH ARMS</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 18h18M5 18V9l7-4 7 4v9M9 18v-5M15 18v-5M12 18v-6"/></svg>
+      </div>
+
+      <section class="project-body">
+        <div class="project-overview">
+          <h2>Overview</h2>
+          <p>A hi-pot (high-potential) test puts a high voltage across a product’s insulation to check that nothing leaks through. Having a robot hold the test lead keeps people away from the voltage.</p>
+          <p>The second part of the work was the mount: an aluminum extrusion frame with a flat plate on top and locking casters below, so the larger arm and its controller can roll around the shop together.</p>
+
+          <h2 class="overview-sub">Control software</h2>
+          <p>The smaller arm, a UR3e with a Robotiq gripper, is driven from a web page on a laptop. I started from <a href="https://github.com/Nwenzel28/ur-arms" target="_blank" rel="noopener">Nicholas Wenzel’s control panel</a> and added:</p>
+          <ul class="overview-list">
+            <li><strong>Safer jogging.</strong> The arm used to fault when it was moved from a fully straight pose. The page now looks about 2 cm ahead, ten times a second, and stops before a bad pose or before any joint has to turn faster than 30° per second.</li>
+            <li><strong>Checked homing.</strong> The arm unfolds first, then turns its wrist one joint at a time so the gripper stays clear of the forearm. It reads the real joint angles at every stage and stops if something is off.</li>
+            <li><strong>Remote start-up.</strong> One panel powers the arm on and releases its brakes. Every motion button stays locked until the arm reports it is ready.</li>
+            <li><strong>Leader and follower.</strong> Moving the UR3e by hand drives a simulated, larger UR10e, with pick-and-place and path recording.</li>
+            <li><strong>Camera check for brazing.</strong> A Python tool that learns from a few good runs, then marks each brazed joint good, redo, or check by eye.</li>
+          </ul>
+          <p><a href="https://github.com/evanlam-323/Form-industries-Robotics" target="_blank" rel="noopener">See the code on GitHub →</a></p>
+        </div>
+
+        <aside class="project-specs">
+          <h3>Specifications</h3>
+          <dl>
+            <div class="spec-row"><dt>Organization</dt><dd>Normal Robotics</dd></div>
+            <div class="spec-row"><dt>Robots</dt><dd>Anvil robot, two Universal Robots arms (one a UR3e)</dd></div>
+            <div class="spec-row"><dt>Process</dt><dd>Robot testing, laser cutting, assembly</dd></div>
+            <div class="spec-row"><dt>Software</dt><dd>JavaScript, Python, URScript</dd></div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="process-section process-pile process-pile--index" data-layout="story">
+        <p class="eyebrow">How it was made</p>
+        <h2 class="process-head">Process</h2>
+
+        <div class="pile">
+          <article class="pile-card" data-slot="process-1">
+            <div class="card-head"><span class="card-num">01</span><h4>Controlling the small arm</h4></div>
+            <div class="card-media">
+              <img alt="" loading="lazy" />
+              <div class="media-ph"><span>process-1</span></div>
+            </div>
+            <p class="card-photo-cap" data-cap></p>
+          </article>
+          <article class="pile-card" data-slot="process-2">
+            <div class="card-head"><span class="card-num">02</span><h4>Hi-pot testing</h4></div>
+            <div class="card-media">
+              <img alt="" loading="lazy" />
+              <div class="media-ph"><span>process-2</span></div>
+            </div>
+            <p class="card-photo-cap" data-cap></p>
+          </article>
+          <article class="pile-card" data-slot="process-3">
+            <div class="card-head"><span class="card-num">03</span><h4>Fabricating the mount</h4></div>
+            <div class="card-media">
+              <img alt="" loading="lazy" />
+              <div class="media-ph"><span>process-3</span></div>
+            </div>
+            <p class="card-photo-cap" data-cap></p>
+          </article>
+          <article class="pile-card" data-slot="process-4">
+            <div class="card-head"><span class="card-num">04</span><h4>Running the arms</h4></div>
+            <div class="card-media">
+              <img alt="" loading="lazy" />
+              <div class="media-ph"><span>process-4</span></div>
+            </div>
+            <p class="card-photo-cap" data-cap></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="gallery-section">
+        <p class="eyebrow">Gallery</p>
+        <h2 class="process-head">Renders &amp; Photos</h2>
+        <div class="gallery-grid" data-gallery></div>
+      </section>
+
+      <div class="project-next">
+        <span class="label">Next Project</span>
+        <a href="project-evtol.html">eVTOL Drone →</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="js/media.js?v=53"></script>
+  <script src="js/photos.js?v=53"></script>
+  <script src="js/main.js?v=53"></script>
+</body>
+</html>

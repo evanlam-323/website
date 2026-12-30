@@ -20,11 +20,15 @@ const SITE = {
   ],
   // Individual project pages — shown in the Projects dropdown.
   projects: [
+    { label: 'Atlas',                   href: 'project-atlas.html' },
+    { label: 'Robotic Arm',             href: 'project-normal-arm.html' },
+    { label: 'eVTOL Drone',             href: 'project-evtol.html' },
+    { label: 'James Webb Lamp',         href: 'project-webb-lamp.html' },
     { label: 'UH 88″ Weather Sensor',   href: 'project-uh88-weather.html' },
+    { label: 'Additive Pump Subsystem', href: 'project-soma-pump.html' },
     { label: '6 DOF Arm',               href: 'project-rose-arm.html' },
     { label: '3D-Printed Mini-Bridge',  href: 'project-mini-bridge.html' },
     { label: 'Steel Bridge',            href: 'project-steel-bridge.html' },
-    { label: 'Additive Pump Subsystem', href: 'project-soma-pump.html' },
     { label: 'Stair-Climbing Robot',    href: 'project-stair-robot.html' },
     { label: 'FIRST Robotics',          href: 'project-first.html' },
   ],
@@ -241,10 +245,9 @@ function initWorkCovers() {
       thumb.querySelectorAll('.thumb-img').forEach(el => el.remove());
       const v = document.createElement('video');
       v.className = 'thumb-img';
-      v.src = src;
-      v.muted = true; v.loop = true; v.autoplay = true; v.preload = 'metadata';
+      v.muted = true; v.loop = true; v.autoplay = true;
       v.setAttribute('playsinline', '');
-      v.onerror = () => v.remove();
+      setVideo(v, src, () => v.remove());
       thumb.insertBefore(v, thumb.firstChild);
     } else {
       thumb.querySelectorAll('video.thumb-img').forEach(el => el.remove());
@@ -256,7 +259,7 @@ function initWorkCovers() {
         img.onerror = function () { this.remove(); };
         thumb.insertBefore(img, thumb.firstChild);
       }
-      img.src = src;
+      setImg(img, src, SIZES.thumb);
     }
   });
 }
@@ -305,26 +308,40 @@ function initGallery() {
     lbCap.textContent = caption;
     lbVideo.pause();
     if (item.dataset.video) {
-      lbVideo.src = (item.dataset.dir ? item.dataset.dir.replace(/\/+$/, '') + '/' : 'images/') + item.dataset.file;
+      const clip = mediaSrc(item.dataset);
+      if (lbVideo.dataset.src !== clip) {
+        lbVideo.dataset.src = clip;
+        setVideo(lbVideo, clip, () => {
+          lbVideo.hidden = true; lbPh.hidden = false;
+          lbPhText.textContent = 'This clip could not be loaded';
+        });
+      }
       lbVideo.hidden = false; lbImg.hidden = true; lbPh.hidden = true;
-      lbVideo.currentTime = 0;
+      if (lbVideo.readyState) lbVideo.currentTime = 0;
       lbVideo.play().catch(() => {});
       return;
     }
-    lbVideo.removeAttribute('src');
     const img = item.querySelector('img');
     const broken = img && img.complete && img.naturalWidth === 0;
     const hasImage = img && img.getAttribute('src') && !item.classList.contains('is-empty') && !broken;
     if (hasImage) {
+      // Show the tile's copy at once, then swap in the full-size one when ready.
+      const full = mediaInfo(mediaSrc(item.dataset));
       lbImg.src = img.currentSrc || img.src;
       lbImg.alt = caption;
+      if (full && full.set) {
+        const big = new Image();
+        const at = idx;
+        big.onload = () => { if (idx === at && box.classList.contains('open')) lbImg.src = big.src; };
+        big.src = full.set[full.set.length - 1][0];
+      }
       lbImg.hidden = false; lbVideo.hidden = true; lbPh.hidden = true;
     } else {
       lbImg.hidden = true; lbVideo.hidden = true; lbPh.hidden = false;
       lbPhText.textContent = caption || 'Image coming soon';
     }
   };
-  const open = i => { idx = i; render(); box.classList.add('open'); document.body.style.overflow = 'hidden'; };
+  const open = i => { idx = i; box.classList.add('open'); render(); document.body.style.overflow = 'hidden'; };
   const close = () => { box.classList.remove('open'); document.body.style.overflow = ''; lbVideo.pause(); };
   const go = d => { if (!items.length) return; idx = (idx + d + items.length) % items.length; render(); };
 
@@ -365,6 +382,15 @@ function initGallery() {
 function initModelViewer() {
   const mv = document.querySelector('model-viewer');
   if (!mv) return;
+  // The 3D viewer is heavy, so fetch it only as the visitor gets close.
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js').catch(() => {
+      mv.closest('.model-section').hidden = true;
+    });
+  }, { rootMargin: '1200px 0px' });
+  io.observe(mv);
   const views = [
     { label: 'Iso',   orbit: '35deg 65deg auto' },
     { label: 'Front', orbit: '0deg 90deg auto'  },
@@ -392,109 +418,365 @@ function initModelViewer() {
 }
 
 /* ---- Picture-book process: each card is "dropped" onto the pile ----
-   All cards are sticky-pinned at the SAME spot, so a card fully lands on top of
-   the previous one — you never see the next card peeking as a preview. As a card
-   enters its "drop zone" it is held centred on the pin (a translate cancels the
-   scroll so it doesn't slide up) while it fades in and shrinks from slightly-
-   larger down to 1:1 — so it reads as being placed straight on top of the stack.
-   Progress is computed from each card's stable LAYOUT position (offsetTop chain),
-   not its live rect, so the transform we apply can't feed back on the maths. */
+   All cards live in ONE sticky stage, stacked in the same grid cell. The pile is
+   made taller than the stage, so the browser itself holds the stage still while
+   you scroll through the extra height; that scroll distance only decides WHICH
+   cards have dropped. Nothing we write has to cancel out the scroll, so the
+   cards can't shake against it. Each drop then plays out on a spring, so it is
+   smooth however coarse the scroll is, reverses mid-air if you turn back, and
+   never stops half-faded with two cards showing through each other. */
 function initProcessPile() {
   const pile = document.querySelector('.process-pile .pile');
   if (!pile) return;
   const cards = [...pile.querySelectorAll('.pile-card')];
   if (!cards.length) return;
 
+  const stage = document.createElement('div');
+  stage.className = 'pile-stage';
+  pile.insertBefore(stage, cards[0]);
+  stage.append(...cards);
+
   const header = document.getElementById('siteHeader');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const tilts = cards.map(c =>
-    (getComputedStyle(c).getPropertyValue('--tilt') || '0deg').trim() || '0deg');
+  const tilts = cards.map(c => parseFloat(getComputedStyle(c).getPropertyValue('--tilt')) || 0);
 
-  // Document-flow top of an element, independent of sticky offset and transforms.
-  const docTop = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+  const STEP = 440;     // px of scroll between one card dropping and the next
+  const SPRING = 11;    // drop speed: higher lands sooner (11 is about half a second)
 
-  let pinTop = 140;
-  let naturals = [];
-  const DROP = 300; // px of scroll over which a card grows -> shrinks & fades in
+  let start = 0;                              // scrollY at which the stage pins
+  let flat = false;
+  let front = -1;
+  const now = cards.map(() => 0);             // drawn progress, 0 = up in the air, 1 = landed
+  const speed = cards.map(() => 0);
+  const goal = cards.map(() => 0);
+  const drawn = cards.map(() => '');
 
-  const render = () => {
-    // Live editing (#edit) OR reduced-motion: lay the pile out FLAT — every card
-    // at full opacity in its natural position, not the scroll-driven pinned
-    // stack. In the pinned stack only the "front" card is interactive and a
-    // re-render's height change fades the others toward opacity 0; both break
-    // on-page editing (captions un-clickable on back cards; pile "vanishes"
-    // mid-edit). Flat mode makes every card visible and editable.
-    const editing = document.body.classList.contains('editing-captions');
-    const flat = reduce || editing;
-    const sy = window.scrollY || window.pageYOffset || 0;
-    let front = 0, frontP = -1;                       // the card the viewer perceives as "on top"
+  const clamp = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+  const setFront = i => {
+    if (i === front) return;
+    front = i;
+    cards.forEach((card, n) => {
+      const isFront = flat || n === front;
+      card.classList.toggle('is-front', isFront);
+      // Only the top card takes clicks; the others would swallow them.
+      card.style.pointerEvents = isFront ? 'auto' : 'none';
+      // Leaving a step stops the clip you were watching on it.
+      if (!isFront) card.querySelectorAll('video').forEach(v => { if (!v.paused) v.pause(); });
+    });
+    // Have the clip on this step and the next one ready before they're needed.
+    [cards[i], cards[i + 1]].forEach(c => c && warmVideos(c));
+  };
+
+  const aim = () => {
+    const past = window.scrollY - start;
+    let top = 0;
     for (let i = 0; i < cards.length; i++) {
-      const card = cards[i];
-      if (flat) {
-        card.style.opacity = 1; card.style.transform = `rotate(${tilts[i]})`; card.style.pointerEvents = 'auto';
-        front = i; continue;                          // last card sits on top of the static stack
-      }
-      const approachTop = naturals[i] - sy;          // where the card would sit before sticky/transform
-      let p = (pinTop + DROP - approachTop) / DROP;   // 0 = entering the drop zone, 1 = landed
-      p = p < 0 ? 0 : p > 1 ? 1 : p;
-      const scale = 1.16 - 0.16 * p;
-      const ty = -(1 - p) * DROP;                     // hold the card on the pin instead of sliding up
-      card.style.opacity = p;
-      card.style.transform = `translateY(${ty.toFixed(1)}px) scale(${scale.toFixed(3)}) rotate(${tilts[i]})`;
-      // Front card = the last one to have (mostly) landed — the one the viewer
-      // sees on top. Its per-photo pager arrows/dots live OUTSIDE the card
-      // border, so we hide the ones on the cards stacked behind it (avoids
-      // ghosted duplicate arrows) and route all clicks to it.
-      if (p >= 0.5 || p >= frontP) { front = i; frontP = p; }
+      // The first card is already lying there when the pile scrolls into view.
+      goal[i] = i === 0 || past > (i - 0.5) * STEP ? 1 : 0;
+      if (goal[i]) top = i;
     }
+    setFront(top);
+  };
+
+  const draw = () => {
     for (let i = 0; i < cards.length; i++) {
-      // In edit mode every card is "front" so its back-card lockouts (arrows,
-      // dots, Move buttons, pager slides) are all interactive; otherwise only
-      // the landed card is.
-      const isFront = editing || i === front;
-      cards[i].classList.toggle('is-front', isFront);
-      // Only the front card receives clicks; the transparent/behind cards are
-      // still stacked on top of things and would otherwise swallow them.
-      if (!flat) cards[i].style.pointerEvents = i === front ? 'auto' : 'none';
-      // Scrolling to another step should stop a clip you were watching on the
-      // step you left — pause every video on cards that aren't on top so its
-      // audio and picture both halt. (Flat/edit mode keeps every card "front".)
-      if (!flat && !isFront) {
-        cards[i].querySelectorAll('video').forEach(v => { if (!v.paused) v.pause(); });
-      }
+      const p = now[i];
+      const e = p;
+      const next = i + 1 < cards.length ? now[i + 1] : 0;
+      // Falls from slightly above, larger and more askew; sinks a touch once covered.
+      const y = -70 * (1 - e);
+      const scale = 1 + 0.14 * (1 - e) - 0.03 * next;
+      const tilt = tilts[i] * (1 + 1.6 * (1 - e));
+      const tf = `translate3d(0,${y.toFixed(2)}px,0) scale(${scale.toFixed(4)}) rotate(${tilt.toFixed(3)}deg)`;
+      if (tf === drawn[i]) continue;          // untouched cards cost nothing
+      drawn[i] = tf;
+      cards[i].style.transform = tf;
+      cards[i].style.opacity = clamp(p / 0.4).toFixed(3);
+      cards[i].style.visibility = p > 0 ? 'visible' : 'hidden';
     }
+  };
+
+  let raf = 0, last = 0;
+  const tick = t => {
+    const dt = last ? Math.min(t - last, 64) : 16;
+    last = t;
+    const s = dt / 1000, decay = Math.exp(-SPRING * s);
+    let moving = false;
+    for (let i = 0; i < cards.length; i++) {
+      // critically damped spring: eases in and out, no overshoot
+      const d = now[i] - goal[i];
+      if (Math.abs(d) < 0.001 && Math.abs(speed[i]) < 0.01) { now[i] = goal[i]; speed[i] = 0; continue; }
+      const c = speed[i] + SPRING * d;
+      now[i] = goal[i] + (d + c * s) * decay;
+      speed[i] = (speed[i] - SPRING * c * s) * decay;
+      moving = true;
+    }
+    draw();
+    raf = moving ? requestAnimationFrame(tick) : 0;
+    if (!moving) last = 0;
+  };
+  const onScroll = () => {
+    if (flat) return;
+    aim();
+    if (!raf && goal.some((g, i) => g !== now[i])) raf = requestAnimationFrame(tick);
   };
 
   const layout = () => {
+    // Live editing (#edit), reduced motion, or a screen too short to show a whole
+    // card: a plain vertical list, every card visible and clickable.
     const headH = header ? header.offsetHeight : 72;
-    // Measure each card's TRUE document-flow top with sticky + the JS pin
-    // transform neutralized. Otherwise a layout() that runs while the page is
-    // already scrolled — most commonly a refresh that restores the previous
-    // scroll position — reads each STUCK card's shifted offsetTop instead of its
-    // flow position, so the pin math is wrong and the cards pile up / drift on
-    // scroll. Neutralize, measure, restore — synchronously, before paint, so
-    // there's no visible flicker.
-    const savedTf = cards.map(c => c.style.transform);
-    cards.forEach(c => { c.style.position = 'static'; c.style.top = 'auto'; c.style.transform = 'none'; });
-    void pile.offsetHeight;                       // flush the un-stuck layout
-    const tallest = Math.max(...cards.map(c => c.offsetHeight));
-    naturals = cards.map(docTop);
-    cards.forEach((c, i) => { c.style.position = ''; c.style.transform = savedTf[i]; });
-    pinTop = Math.max(headH + 20, Math.round((window.innerHeight - tallest) / 2));
-    cards.forEach(c => { c.style.top = pinTop + 'px'; });
-    render();
-  };
+    pile.classList.remove('is-flat');
+    const stageH = stage.offsetHeight;
+    const room = window.innerHeight - headH;
+    const wantFlat = reduce || document.body.classList.contains('editing-captions') || stageH > room + 40;
+    pile.classList.toggle('is-flat', wantFlat);
+    if (wantFlat !== flat) { flat = wantFlat; front = -1; }
 
-  let ticking = false;
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => { render(); ticking = false; });
+    if (flat) {
+      cancelAnimationFrame(raf); raf = 0; last = 0;
+      pile.style.height = '';
+      cards.forEach((c, i) => {
+        c.style.opacity = 1; c.style.visibility = 'visible';
+        c.style.transform = `rotate(${tilts[i]}deg)`;
+        drawn[i] = '';
+      });
+      setFront(0);
+      return;
+    }
+    const pinTop = Math.max(headH + 8, Math.round(headH + (room - stageH) / 2));
+    stage.style.top = pinTop + 'px';
+    pile.style.height = stageH + (cards.length - 0.5) * STEP + 'px';
+    start = pile.getBoundingClientRect().top + window.scrollY - pinTop;
+    aim();
+    goal.forEach((g, i) => { now[i] = g; speed[i] = 0; });  // land where the scroll already is
+    draw();
   };
 
   layout();
-  window.addEventListener('resize', layout, { passive: true });
+  let winW = window.innerWidth, winH = window.innerHeight;
+  window.addEventListener('resize', () => {
+    // A phone's address bar sliding away is not a real resize: re-pinning then
+    // would make the pile hop mid-scroll. (Entering #edit fires one too: same size.)
+    const dw = window.innerWidth - winW, dh = Math.abs(window.innerHeight - winH);
+    if (!dw && dh && dh < 130 && window.matchMedia('(hover: none)').matches) return;
+    winW = window.innerWidth; winH = window.innerHeight;
+    layout();
+  }, { passive: true });
   window.addEventListener('load', layout);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  // Late fonts or a longer caption change the heights: measure again.
+  if ('ResizeObserver' in window) {
+    let h = stage.offsetHeight;
+    new ResizeObserver(() => {
+      if (flat || stage.offsetHeight === h) return;
+      h = stage.offsetHeight;
+      layout();
+    }).observe(stage);
+  }
+}
+
+/* ---- Process as a story: photos pile up on the left, the words follow on the right ----
+   Opt in per page with data-layout="story" on the .process-pile section. Built
+   from the same cards renderPhotos() fills, so photos, order, titles,
+   descriptions and captions still come from js/photos.js. Every photo or clip
+   becomes one beat: scrolling drops its polaroid on the pile and brings in its
+   words. In #edit the normal cards are kept, so everything stays editable. */
+function initProcessStory() {
+  const section = document.querySelector('.process-pile[data-layout="story"]');
+  const pile = section && section.querySelector('.pile');
+  if (!pile || editingRequested()) return;
+  window.addEventListener('hashchange', () => { if (editingRequested()) location.reload(); });
+
+  const beats = [];
+  [...pile.querySelectorAll('.pile-card')].forEach((card, chapter) => {
+    const slides = [...card.querySelectorAll('.pager-slide')].filter(s => s.dataset.file);
+    const parts = slides.length ? slides : card.dataset.file ? [card] : [];
+    let title = '';
+    parts.forEach((el, k) => {
+      const media = el.querySelector('.card-media img, .card-media video');
+      if (!media) return;
+      title = title || el.querySelector('h4')?.textContent.trim() || '';   // one title per chapter
+      const desc = [...el.querySelectorAll('p')].find(p => !p.matches('[data-cap]'));
+      beats.push({
+        chapter, title, media, part: k + 1, parts: parts.length,
+        caption: el.querySelector('[data-cap]')?.textContent.trim() || '',
+        text: desc ? desc.textContent.trim() : '',
+        info: mediaInfo(media.dataset.src || media.dataset.media),
+      });
+    });
+  });
+  if (!beats.length) { section.hidden = true; return; }   // nothing to tell yet
+
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  };
+
+  // Prints come in a few kinds of paper (see .story-shot[data-print] in the css).
+  // Each project starts at a different one, so no two pages open the same way.
+  const PRINTS = ['classic', 'taped', 'black', 'corners', 'cream'];
+  const firstPrint = [...(document.body.dataset.project || '')].reduce((n, c) => n + c.charCodeAt(0), 0);
+
+  const story = make('div', 'story');
+  const stage = make('div', 'story-stage');
+  const photos = make('div', 'story-photos');
+  const words = make('div', 'story-words');
+  const rail = make('div', 'story-rail');
+  beats.forEach((b, i) => {
+    const shot = make('figure', 'story-shot');
+    shot.style.setProperty('--r', (b.info && b.info.ratio) || 1.333);
+    shot.style.zIndex = i + 1;
+    shot.dataset.print = PRINTS[(firstPrint + i) % PRINTS.length];
+    b.media.removeAttribute('style');
+    if (b.info && b.info.blur) shot.style.setProperty('--blur', `url("${b.info.blur}")`);
+    const frame = make('div', 'story-frame');
+    frame.append(b.media);
+    // a long caption on a narrow print is written smaller
+    const long = b.caption.length * 0.75 / ((b.info && b.info.ratio) || 1.333) > 46;
+    shot.append(frame, make('figcaption', long ? 'is-long' : '', b.caption));
+    photos.append(shot);
+    b.shot = shot;
+    b.tilt = [-2.2, 1.6, -1.1, 2.6, -3, 1.2, -0.6][i % 7];
+
+    const copy = make('div', 'story-copy');
+    copy.append(make('p', 'story-num', String(b.chapter + 1).padStart(2, '0')), make('h3', '', b.title), make('p', 'story-text', b.text));
+    // The chapter's words hold still while its photos go by.
+    const prev = beats[i - 1];
+    b.copy = prev && prev.chapter === b.chapter && prev.text === b.text ? prev.copy : copy;
+    if (b.copy === copy) words.append(copy);
+
+    const dot = make('button', 'story-dot' + (b.part === 1 ? ' is-first' : ''));
+    dot.type = 'button';
+    dot.setAttribute('aria-label', `Photo ${i + 1} of ${beats.length}: ${b.caption || b.title}`);
+    dot.addEventListener('click', () => goTo(i));
+    rail.append(dot);
+    b.dot = dot;
+  });
+  const count = make('p', 'story-count');
+  rail.append(count);
+  const side = make('div', 'story-side');
+  side.append(words, rail);
+  stage.append(photos, side);
+  story.append(stage);
+  pile.replaceWith(story);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const header = document.getElementById('siteHeader');
+  const STEP = 440;       // px of scroll per photo
+  const SPRING = 11;      // drop speed, as on the regular pile
+  const last = beats.length - 1;
+  const now = beats.map(() => 0), speed = beats.map(() => 0), goal = beats.map(() => 0);
+  const drawn = beats.map(() => '');
+  let start = 0, active = -1, raf = 0, then = 0, onScreen = false;
+
+  const show = i => {
+    if (i === active) return;
+    active = i;
+    count.textContent = `${i + 1} of ${beats.length}`;
+    beats.forEach((b, n) => {
+      // Only the few prints that can move get their own graphics layer.
+      b.shot.style.willChange = Math.abs(n - i) <= 1 ? 'transform, opacity' : 'auto';
+      b.shot.classList.toggle('is-front', n === i);
+      b.dot.classList.toggle('is-active', n === i);
+      b.dot.classList.toggle('is-done', n < i);
+      b.copy.classList.toggle('is-current', b.copy === beats[i].copy);
+      if (b.media.tagName !== 'VIDEO') return;
+      b.media.controls = n === i;       // no player bars poking out of the pile
+      if (n !== i && !b.media.paused) b.media.pause();
+    });
+    clearTimeout(rest);
+    rest = setTimeout(settle, 260);
+  };
+  // Clips load and play once the scrolling rests, so they never compete with it.
+  let rest = 0;
+  const settle = () => {
+    if (saveData()) return;
+    beats.slice(Math.max(0, active - 1), active + 2).forEach(b => { if (b.media.tagName === 'VIDEO') b.media.preload = 'auto'; });
+    const v = beats[active].media;
+    if (v.tagName === 'VIDEO' && onScreen && !reduce) v.play().catch(() => {});
+  };
+
+  const draw = () => beats.forEach((b, i) => {
+    const p = now[i];
+    // How deeply buried: older photos fade back so the top one stands alone.
+    const over = (now[i + 1] || 0) + (now[i + 2] || 0);
+    const key = p.toFixed(3) + over.toFixed(3);
+    if (key === drawn[i]) return;
+    drawn[i] = key;
+    b.shot.style.transform = `translate3d(0,${(-70 * (1 - p)).toFixed(2)}px,0) scale(${(1 + 0.12 * (1 - p) - 0.02 * Math.min(over, 2)).toFixed(4)}) rotate(${(b.tilt * (1 + 1.6 * (1 - p))).toFixed(3)}deg)`;
+    const alpha = Math.min(1, p / 0.4) * Math.max(0, 1 - over / 2);
+    b.shot.style.opacity = alpha.toFixed(3);
+    b.shot.style.visibility = alpha > 0 ? 'visible' : 'hidden';
+  });
+
+  const tick = t => {
+    const s = then ? Math.min(t - then, 64) / 1000 : 0.016;
+    then = t;
+    const decay = Math.exp(-SPRING * s);
+    let moving = false;
+    for (let i = 0; i <= last; i++) {
+      const d = now[i] - goal[i];
+      if (reduce || (Math.abs(d) < 0.001 && Math.abs(speed[i]) < 0.01)) { now[i] = goal[i]; speed[i] = 0; continue; }
+      const c = speed[i] + SPRING * d;
+      now[i] = goal[i] + (d + c * s) * decay;
+      speed[i] = (speed[i] - SPRING * c * s) * decay;
+      moving = true;
+    }
+    draw();
+    raf = moving ? requestAnimationFrame(tick) : 0;
+    if (!moving) then = 0;
+  };
+
+  const aim = () => {
+    const at = Math.max(0, Math.min(last, Math.floor((window.scrollY - start) / STEP + 0.5)));
+    goal.forEach((_, i) => { goal[i] = i <= at ? 1 : 0; });
+    show(at);
+  };
+  const onScroll = () => {
+    aim();
+    if (!raf && goal.some((g, i) => g !== now[i])) raf = requestAnimationFrame(tick);
+  };
+  function goTo(i) {
+    const y = Math.round(start + i * STEP);
+    window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  const layout = () => {
+    const headH = header ? header.offsetHeight : 72;
+    stage.style.top = headH + 'px';
+    stage.style.setProperty('--head', headH + 'px');
+    // The words share one spot; reserve room for the longest so nothing shifts.
+    const tallest = Math.max(...[...words.children].map(c => c.scrollHeight));
+    words.style.minHeight = tallest + 'px';
+    story.style.height = stage.offsetHeight + last * STEP + STEP * 0.6 + 'px';
+    start = story.getBoundingClientRect().top + window.scrollY - headH;
+    aim();
+    goal.forEach((g, i) => { now[i] = g; speed[i] = 0; });
+    draw();
+  };
+
+  // Clips only run while the story is on screen.
+  new IntersectionObserver(([e]) => {
+    onScreen = e.isIntersecting;
+    const v = beats[active] && beats[active].media;
+    if (!v || v.tagName !== 'VIDEO') return;
+    if (!onScreen) v.pause();
+    else if (!reduce && !saveData()) v.play().catch(() => {});
+  }, { threshold: 0.35 }).observe(stage);
+
+  layout();
+  let winW = window.innerWidth, winH = window.innerHeight;
+  window.addEventListener('resize', () => {
+    const dw = window.innerWidth - winW, dh = Math.abs(window.innerHeight - winH);
+    if (!dw && dh && dh < 130 && window.matchMedia('(hover: none)').matches) return;   // phone address bar
+    winW = window.innerWidth; winH = window.innerHeight;
+    layout();
+  }, { passive: true });
+  window.addEventListener('load', layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   window.addEventListener('scroll', onScroll, { passive: true });
 }
 
@@ -592,6 +874,7 @@ function initCardPagers() {
         nxt.style.transform = `rotate(${nxt._rest.toFixed(2)}deg)`;
         i = n;
         updateArrows();
+        warmVideos(pager);
         return;
       }
 
@@ -644,6 +927,7 @@ function initCardPagers() {
 
       i = n;
       updateArrows();
+      warmVideos(pager);
     };
 
     prev.addEventListener('click', () => go(i - 1, -1));
@@ -732,13 +1016,70 @@ const isVideoFile = f => VIDEO_RE.test(f || '');
 // (see initVideoFolder) carry a `dir`, so their src resolves there instead.
 const mediaSrc = entry => (entry && entry.dir ? String(entry.dir).replace(/\/+$/, '') + '/' : 'images/') + entry.file;
 
-const MOVE_PROJECTS = ['uh88-weather', 'rose-arm', 'mini-bridge', 'steel-bridge', 'soma-pump', 'stair-robot', 'kealakehe', 'personal'];
+/* ---- Fast web copies (js/media.js, built by optimize-media.py) ----
+   Each photo has small WebP sizes and each clip a compact MP4 plus a poster.
+   A file with no web copy yet simply loads its original. */
+const mediaInfo = src => (window.MEDIA && window.MEDIA[src]) || null;
+const SIZES = {
+  cover:   '(max-width: 1400px) 92vw, 1240px',
+  card:    '(max-width: 560px) 80vw, 440px',
+  gallery: '(max-width: 560px) 92vw, 420px',
+  thumb:   '(max-width: 560px) 92vw, (max-width: 900px) 46vw, 32vw',
+  slot:    '(max-width: 900px) 92vw, 600px',
+};
+const saveData = () => !!(navigator.connection && navigator.connection.saveData);
+
+/* Point an <img> at the right-sized copy of `src`, showing its blurred preview
+   in the meantime. A no-op when the image already holds that photo. */
+function setImg(img, src, sizes) {
+  if (img.dataset.src === src) return;
+  img.dataset.src = src;
+  const m = mediaInfo(src);
+  if (m && m.set) {
+    img.sizes = sizes;
+    img.srcset = m.set.map(([u, w]) => `${u} ${w}w`).join(', ');
+    img.src = m.set[0][0];
+  } else {
+    img.removeAttribute('srcset');
+    img.src = src;
+  }
+  if (m && m.blur && !(img.complete && img.naturalWidth)) {
+    img.style.background = `url("${m.blur}") center / cover no-repeat`;
+    img.addEventListener('load', () => { img.style.background = ''; }, { once: true });
+  }
+}
+
+/* Same for a <video>: the poster shows at once and the clip itself waits until
+   warmVideos() or a press of play. Falls back to the original file. */
+function setVideo(v, src, onFail) {
+  const m = mediaInfo(src);
+  v.preload = m ? 'none' : 'metadata';
+  if (m && m.poster) v.poster = m.poster;
+  v.onerror = () => {
+    if (m && v.getAttribute('src') !== src) { v.src = src; return; }
+    onFail();
+  };
+  v.src = m ? m.mp4 : src;
+}
+
+/* Buffer the clip showing in a process card, and the one a click away. */
+function warmVideos(scope) {
+  if (saveData()) return;
+  const slides = [...scope.querySelectorAll('.pager-slide')];
+  const at = Math.max(0, slides.findIndex(s => s.classList.contains('is-current')));
+  const near = slides.length ? slides.slice(at, at + 2) : [scope];
+  near.forEach(el => el.querySelectorAll('video').forEach(v => {
+    if (v.preload !== 'auto') v.preload = 'auto';
+  }));
+}
+
+const MOVE_PROJECTS = ['uh88-weather', 'rose-arm', 'mini-bridge', 'steel-bridge', 'soma-pump', 'stair-robot', 'kealakehe', 'normal-arm', 'atlas', 'evtol', 'webb-lamp', 'personal'];
 // How many process-step cards each project page actually has. The mover only
 // offers slots that exist on the target page — moving a photo to a step the page
 // doesn't have would just make it disappear.
 const PROCESS_STEP_COUNTS = {
   'uh88-weather': 5, 'rose-arm': 5, 'mini-bridge': 5, 'steel-bridge': 5,
-  'soma-pump': 4, 'stair-robot': 5, 'kealakehe': 5, 'personal': 0,
+  'soma-pump': 7, 'stair-robot': 5, 'kealakehe': 5, 'normal-arm': 4, 'atlas': 0, 'evtol': 3, 'webb-lamp': 4, 'personal': 0,
 };
 
 /* A process step can hold several photos, shown as a mini-bridge-style pager
@@ -891,6 +1232,7 @@ function renderPhotos() {
     const gal = rows.filter(p => p.step === 'gallery');
     grid.innerHTML = '';
     if (!gal.length) {
+      grid.closest('.gallery-section').hidden = !editingRequested();
       grid.innerHTML = `<p class="gallery-empty">No gallery photos yet — add rows with <code>step: "gallery"</code> in <code>js/photos.js</code>.</p>`;
     }
     gal.forEach(entry => grid.appendChild(buildGalleryItem(entry, overrides)));
@@ -907,11 +1249,10 @@ function setSlotMedia(media, entry, overrides) {
     let v = media.querySelector('video');
     if (!v) { v = document.createElement('video'); media.insertBefore(v, media.firstChild); }
     v.className = 'card-video';
-    v.src = mediaSrc(entry);
-    v.muted = true; v.loop = true; v.controls = true; v.preload = 'metadata';
+    v.muted = true; v.loop = true; v.controls = true;
     v.setAttribute('playsinline', '');
     v.setAttribute('aria-label', cap);
-    v.onerror = () => { markEmpty(); v.remove(); };
+    setVideo(v, mediaSrc(entry), () => { markEmpty(); v.remove(); });
   } else {
     media.querySelectorAll('video').forEach(el => el.remove());
     // The project cover sits above the fold, so load it eagerly at high
@@ -921,9 +1262,9 @@ function setSlotMedia(media, entry, overrides) {
     if (!img) { img = document.createElement('img'); img.decoding = 'async'; media.insertBefore(img, media.firstChild); }
     img.loading = isCover ? 'eager' : 'lazy';
     if (isCover) img.setAttribute('fetchpriority', 'high');
-    img.src = mediaSrc(entry);
     img.alt = cap;
     img.onerror = () => { markEmpty(); img.remove(); };
+    setImg(img, mediaSrc(entry), isCover ? SIZES.cover : SIZES.card);
   }
 }
 
@@ -938,6 +1279,7 @@ function buildGalleryItem(entry, overrides) {
   fig.tabIndex = 0;
   fig.dataset.caption = cap;
   fig.dataset.file = entry.file;
+  fig.style.setProperty('--r', (mediaInfo(mediaSrc(entry)) || {}).ratio || 1.333);
   if (entry.dir) fig.dataset.dir = entry.dir;
 
   const ph = document.createElement('div');
@@ -949,12 +1291,21 @@ function buildGalleryItem(entry, overrides) {
 
   if (isVideoFile(entry.file)) {
     fig.dataset.video = '1';
-    const v = document.createElement('video');
+    // With a poster the tile is just a picture; the clip loads in the lightbox.
+    const poster = (mediaInfo(mediaSrc(entry)) || {}).poster;
+    const v = document.createElement(poster ? 'img' : 'video');
     v.className = 'gallery-video';
-    v.src = mediaSrc(entry) + '#t=0.1';   // show the first frame as a poster
-    v.muted = true; v.preload = 'metadata';
-    v.setAttribute('playsinline', '');
     v.addEventListener('error', () => { fig.classList.add('is-empty'); v.remove(); });
+    if (poster) {
+      v.alt = cap; v.loading = 'lazy'; v.decoding = 'async';
+      const { blur } = mediaInfo(mediaSrc(entry));
+      v.style.background = `url("${blur}") center / cover no-repeat`;
+      v.src = poster;
+    } else {
+      v.muted = true; v.preload = 'metadata';
+      v.setAttribute('playsinline', '');
+      v.src = mediaSrc(entry) + '#t=0.1';   // show the first frame as a poster
+    }
     const badge = document.createElement('span');
     badge.className = 'gallery-play';
     badge.setAttribute('aria-hidden', 'true');
@@ -962,11 +1313,11 @@ function buildGalleryItem(entry, overrides) {
     fig.append(v, badge, ph, capEl);
   } else {
     const img = document.createElement('img');
-    img.src = mediaSrc(entry);
     img.alt = cap;
     img.loading = 'lazy';
     img.decoding = 'async';
     img.addEventListener('error', () => { fig.classList.add('is-empty'); img.remove(); });
+    setImg(img, mediaSrc(entry), SIZES.gallery);
     fig.append(img, ph, capEl);
   }
   return fig;
@@ -1014,11 +1365,9 @@ function buildProcessPager(slot, entries, overrides, titleOverrides, descOverrid
     }
     const cap = captionFor(entry, overrides);
     const mediaHTML = isVideoFile(entry.file)
-      ? `<video class="card-video" src="${esc(mediaSrc(entry))}" muted loop controls playsinline preload="metadata"
-                aria-label="${esc(cap)}"
-                onerror="this.closest('.card-media').classList.add('is-empty'); this.remove();"></video>`
-      : `<img alt="${esc(cap)}" loading="lazy" decoding="async" src="${esc(mediaSrc(entry))}"
-               onerror="this.closest('.card-media').classList.add('is-empty'); this.remove();" />`;
+      ? `<video class="card-video" muted loop controls playsinline preload="none" aria-label="${esc(cap)}"
+                data-media="${esc(mediaSrc(entry))}"></video>`
+      : `<img alt="${esc(cap)}" loading="lazy" decoding="async" data-media="${esc(mediaSrc(entry))}" />`;
     return `
       <div class="pager-slide" data-file="${esc(entry.file)}">
         ${headFor(sub, entry)}
@@ -1038,6 +1387,11 @@ function buildProcessPager(slot, entries, overrides, titleOverrides, descOverrid
       <button class="pager-arrow pager-next" type="button" aria-label="Next photo">›</button>
       <div class="pager-dots"></div>
     </div>`;
+  slot.querySelectorAll('[data-media]').forEach(el => {
+    const fail = () => { el.closest('.card-media')?.classList.add('is-empty'); el.remove(); };
+    if (el.tagName === 'VIDEO') { el.muted = true; setVideo(el, el.dataset.media, fail); }
+    else { el.onerror = fail; setImg(el, el.dataset.media, SIZES.card); }
+  });
 }
 
 /* Re-run placement after a live move: re-place photos, wire any new pagers,
@@ -1603,6 +1957,7 @@ function showCopyFallback(text) {
 async function initVideoFolder() {
   const project = document.body.dataset.project;
   if (!project || !Array.isArray(window.PHOTOS)) return;
+  if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;   // no listing on a real host
   const dir = 'videos/' + project;
   let html;
   try {
@@ -1748,12 +2103,12 @@ function renderPersonalSlot(slot) {
   back.style.display = '';
 
   let idx = 0;
-  front.src = 'images/' + files[0];
   front.style.objectPosition = objectPosFor(files[0]);
   front.style.opacity = '1';
   back.style.opacity = '0';
   front.onerror = () => { front.style.display = 'none'; if (ph) ph.classList.add('show'); };
   front.onload = () => { front.style.display = ''; if (ph) ph.classList.remove('show'); };
+  setImg(front, 'images/' + files[0], SIZES.slot);
 
   // One photo, or reduced-motion preference → no rotation.
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1791,16 +2146,16 @@ function renderPersonalSlot(slot) {
     fills.forEach((fill, i) => {
       if (i < active) {
         fill.style.transition = 'none';
-        fill.style.width = '100%';
+        fill.style.transform = 'scaleX(1)';
       } else if (i === active) {
         fill.style.transition = 'none';
-        fill.style.width = '0%';
+        fill.style.transform = 'scaleX(0)';
         void fill.offsetWidth;   // reflow so the fill restarts from empty
-        fill.style.transition = 'width ' + PERSONAL_ROTATE_MS + 'ms linear';
-        fill.style.width = '100%';
+        fill.style.transition = 'transform ' + PERSONAL_ROTATE_MS + 'ms linear';
+        fill.style.transform = 'scaleX(1)';
       } else {
         fill.style.transition = 'none';
-        fill.style.width = '0%';
+        fill.style.transform = 'scaleX(0)';
       }
     });
   };
@@ -1825,15 +2180,9 @@ function renderPersonalSlot(slot) {
       showingFront = !showingFront;
       paintProgress(idx);       // advance the bar in step with the cross-fade
     };
-    const pending = new Image();
-    pending.onload = fade;
-    pending.onerror = fade;   // don't stall the rotation on a bad file
-    pending.src = nextSrc;
-    incoming.src = nextSrc;
     incoming.style.objectPosition = objectPosFor(files[idx]);
-    // Already cached/complete: swap immediately (onload may not fire for a
-    // fully-cached image in some browsers).
-    if (pending.complete) fade();
+    setImg(incoming, nextSrc, SIZES.slot);
+    incoming.decode().then(fade, fade);   // don't stall the rotation on a bad file
   }, PERSONAL_ROTATE_MS);
 }
 
@@ -1915,30 +2264,38 @@ function openPersonalPicker(slotName) {
   applyLive();   // initialize the "N selected" count
 }
 
-/* ---- Warm images just before they scroll into view ----
-   Lazy images only fetch when they're nearly on-screen, which shows up as a
-   pop-in mid-scroll (and varies a lot between browsers). This watches every
-   lazy image and, once it's within ~1.5 screens of the viewport, fetches it
-   into cache so the real <img> paints instantly when you arrive. Nothing is
-   downloaded until you head toward it — we never front-load all ~200MB of
-   media — and each source is warmed at most once. */
+/* ---- Load the rest of the page's pictures before anyone reaches them ----
+   Once what's on screen has loaded, the remaining photos come in top to bottom,
+   three at a time, so they're ready by the time you scroll there. The web copies
+   are small enough that a whole project page is a couple of MB. On the home page
+   the project covers follow, so opening a project shows its cover right away.
+   Skipped when the visitor's browser asks to save data. */
 function initMediaPrefetch() {
-  if (!('IntersectionObserver' in window)) return;
-  const warmed = new Set();
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const img = e.target;
-      io.unobserve(img);
-      const src = img.currentSrc || img.getAttribute('src');
-      if (!src || warmed.has(src)) return;
-      warmed.add(src);
-      const pre = new Image();
-      pre.decoding = 'async';
-      pre.src = src;               // populate the cache; the lazy <img> then hits it
+  if (saveData()) return;
+  const settle = img => new Promise(res => {
+    if (img.complete && img.naturalWidth) return res();
+    img.addEventListener('load', res, { once: true });
+    img.addEventListener('error', res, { once: true });
+    setTimeout(res, 8000);
+  });
+  const run = async () => {
+    const jobs = [...document.querySelectorAll('img[loading="lazy"]')].map(img => () => {
+      img.loading = 'eager';
+      return settle(img);
     });
-  }, { rootMargin: '1500px 0px' });
-  document.querySelectorAll('img[loading="lazy"]').forEach((img) => io.observe(img));
+    if (document.body.dataset.page === 'index') {
+      document.querySelectorAll('.work-grid img.thumb-img').forEach(t => jobs.push(() => {
+        const pre = new Image();
+        setImg(pre, t.dataset.src || t.getAttribute('src'), SIZES.cover);
+        return settle(pre);
+      }));
+    }
+    const worker = async () => { while (jobs.length) await jobs.shift()(); };
+    await Promise.all([worker(), worker(), worker()]);
+  };
+  const soon = () => ('requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 300));
+  if (document.readyState === 'complete') soon();
+  else window.addEventListener('load', soon, { once: true });
 }
 
 /* ---- boot ---- */
@@ -1953,11 +2310,12 @@ document.addEventListener('DOMContentLoaded', () => {
   initPhotos();
   initGallery();
   initModelViewer();
+  initProcessStory();    // pages marked data-layout="story"
   initProcessPile();
   initCardPagers();
   initCaptionEditor();
   initVideoFolder();
   initGoals();
   initPersonalSlots();
-  initMediaPrefetch();   // warm images just ahead of the scroll
+  initMediaPrefetch();   // bring in the rest of the photos early
 });
