@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Timeline — Evan Lam</title>
+  <meta name="description" content="Evan Lam’s engineering projects from 2021 to now, branching off one glowing timeline." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Timeline — Evan Lam" />
+  <meta property="og:description" content="Evan Lam’s engineering projects from 2021 to now, branching off one glowing timeline." />
+  <meta property="og:url" content="https://evanlam.vercel.app/timeline.html" />
+  <meta property="og:image" content="https://evanlam.vercel.app/link-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Evan Lam, mechanical engineering student at UH Mānoa" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=Righteous&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=55" />
+  <link rel="stylesheet" href="css/timeline.css?v=55" />
+  <script src="js/loader.js?v=55"></script>
+</head>
+<body data-page="timeline">
+
+  <div id="header-mount"></div>
+
+  <!-- A plain list, oldest first. js/timeline.js turns it into the branching monitor.
+       To add a project, copy an <li>; data-year sets the year strip label. -->
+  <main class="tl">
+    <div class="tl-stage">
+    <div class="tl-case">
+    <div class="tl-crt">
+      <canvas class="tl-canvas" aria-hidden="true"></canvas>
+      <div class="tl-intro">
+        <h1 class="tl-title">Timeline</h1>
+        <p class="tl-lede">Eleven projects, from 2021 to now.</p>
+        <button type="button" class="tl-start">Start from 2021</button>
+      </div>
+      <div class="tl-ghost" aria-hidden="true"></div>
+
+      <ol class="tl-list">
+        <li class="tl-item" data-year="2021">
+          <div class="tl-pic"><img src="media/images/318f679c-a897-48e1-8fb6-d25ff6b70024-640.webp" alt="" width="280" height="210" decoding="async" /></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>2021 — 2024</b><span>Robotics</span><i>Worlds Qual</i></div>
+            <h2>FIRST Robotics</h2>
+            <p>Fabricator and designer across three seasons, 10+ hours a week. We qualified for the World Championship and placed 18th in our division.</p>
+            <a href="project-first.html">View project</a>
+          </div>
+        </li>
+        <li class="tl-item" data-year="2023" data-no-label>
+          <div class="tl-pic"><div class="tl-face"><div><b>5</b>certificates</div></div></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>2021 — 2023</b><span>GLSS, SME, OSHA</span></div>
+            <h2>Certifications</h2>
+            <p>Lean Six Sigma Yellow Belt, two SME manufacturing certificates, OSHA 10, and a food handler card.</p>
+            <a href="research.html">See the list</a>
+          </div>
+        </li>
+        <li class="tl-item" data-year="2024">
+          <div class="tl-pic"><img src="media/images/IMG_7334-640.webp" alt="" width="280" height="210" decoding="async" style="object-position: 72% center" /></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>2024 — 2026</b><span>Team <span class="brand">RoSE</span></span><i>24th / 114</i></div>
+            <h2>6 DOF Arm</h2>
+            <p>A robotic arm with a differential-drive wrist and 3-phase motors, for the University Rover Competition.</p>
+            <a href="project-rose-arm.html">View project</a>
+          </div>
+        </li>
+        <li class="tl-item" data-year="2024">
+          <div class="tl-pic"><img src="media/images/IMG_8065-640.webp" alt="" width="280" height="210" decoding="async" /></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>2024 — 2025</b><span>ASCE</span><i>7th National</i></div>
+            <h2>Steel Bridge</h2>
+            <p>Built and competed with a 200+ lb steel bridge. Hands-on welding, grinding, and metal cutting.</p>
+            <a href="project-steel-bridge.html">View project</a>
+          </div>
+        </li>
+        <li class="tl-item" data-year="2025">
+          <div class="tl-pic"><img src="media/images/stairmaster-cover-640.webp" alt="" width="280" height="210" loading="lazy" decoding="async" /></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>2025</b><span>ME 213</span><i>2nd Fastest</i></div>
+            <h2>Stair-Climbing Robot</h2>
+            <p>Climbs a 45° incline with a fragile payload. The 2nd-fastest time in 10 years at the UH ME competition.</p>
+            <a href="project-stair-robot.html">View project</a>
+          </div>
+        </li>
+        <li class="tl-item" data-year="2025">
+          <div class="tl-pic"><img src="media/images/pumpcover-640.webp" alt="" width="280" height="210" loading="lazy" decoding="async" /></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>Since 2025</b><span><span class="brand">SoMa</span> Lab</span><i>Paused for now</i></div>
+            <h2>Additive Pump Subsystem</h2>
+            <p>A pump for a custom 3D-printing platform tuned for elastic and compliant materials. Presented at the UROP symposium.</p>
+            <a href="project-soma-pump.html">View project</a>
+          </div>
+        </li>
+        <li class="tl-item" data-year="2025">
+          <div class="tl-pic"><img src="media/images/IMG_5974-640.webp" alt="" width="280" height="210" loading="lazy" decoding="async" style="object-position: center 66%" /></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>2025 — 2026</b><span>ASCE</span><i>70+ lbs</i></div>
+            <h2>3D-Printed Mini-Bridge</h2>
+            <p>Captain of a team of 4. We designed, printed, and tested a bridge that holds over 70 lbs.</p>
+            <a href="project-mini-bridge.html">View project</a>
+          </div>
+        </li>
+        <li class="tl-item" data-year="2026">
+          <div class="tl-pic"><img src="media/images/uh88-cover-640.webp" alt="" width="280" height="210" loading="lazy" decoding="async" /></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>Summer 2026</b><span>Institute for Astronomy</span><i>Maunakea</i></div>
+            <h2>UH 88″ Weather Sensor</h2>
+            <p>A deployable arm that extends a cloud sensor over the telescope’s shutter, then stows clear so the dome can close.</p>
+            <a href="project-uh88-weather.html">View project</a>
+          </div>
+        </li>
+        <li class="tl-item" data-year="2026">
+          <div class="tl-pic is-cad"><img src="media/images/evtol-cad-640.webp" alt="" width="280" height="210" loading="lazy" decoding="async" /></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>2026</b><span>Personal project</span><i>Work in Progress</i></div>
+            <h2>eVTOL Drone</h2>
+            <p>A 3D-printed drone that lifts off straight up, then flies on its wings.</p>
+            <a href="project-evtol.html">View project</a>
+          </div>
+        </li>
+        <li class="tl-item" data-year="2026">
+          <div class="tl-pic"><img src="media/images/IMG_0248-640.webp" alt="" width="280" height="210" loading="lazy" decoding="async" /></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>Sep 2026</b><span>Make and Take workshop</span><i>Workshop</i></div>
+            <h2>James Webb Lamp</h2>
+            <p>A night lamp shaped like the telescope’s mirror. I designed three versions, then taught other people to build their own.</p>
+            <a href="project-webb-lamp.html">View project</a>
+          </div>
+        </li>
+        <li class="tl-item" data-year="2026">
+          <div class="tl-pic"><img src="media/images/IMG_0625-640.webp" alt="" width="280" height="210" loading="lazy" decoding="async" style="object-position: center 24%" /></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>2026</b><span>Form Industries</span><i>Hi-Pot Testing</i></div>
+            <h2>Robotic Arm</h2>
+            <p>Hi-pot testing with an Anvil robot, a rolling mount for a larger arm, and safer browser controls for a smaller one.</p>
+            <a href="project-normal-arm.html">View project</a>
+          </div>
+        </li>
+        <li class="tl-item" data-year="2026">
+          <div class="tl-pic is-cad"><img src="media/images/atlas-cad-640.webp" alt="" width="280" height="210" loading="lazy" decoding="async" /></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>2026</b><span>Aphotic</span><i>In Progress</i></div>
+            <h2>Atlas</h2>
+            <p>A solar-powered boat with a deep keel, now being built.</p>
+            <a href="project-atlas.html">View project</a>
+          </div>
+        </li>
+        <li class="tl-item" data-year="Next">
+          <div class="tl-pic tl-pic--list"><div class="tl-face">Open slot</div></div>
+          <div class="tl-copy">
+            <div class="tl-meta"><b>Next</b></div>
+            <h2>What I build next</h2>
+            <p>I’m looking for a summer internship in robotics or aerospace.</p>
+            <a href="mailto:evanlam@hawaii.edu">Email me</a>
+          </div>
+        </li>
+      </ol>
+    </div>
+    <nav class="tl-strip" aria-label="Jump to a project" style="--n: 13"></nav>
+    </div>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="js/media.js?v=55"></script>
+  <script src="js/photos.js?v=55"></script>
+  <script src="js/main.js?v=55"></script>
+  <script src="js/timeline.js?v=55"></script>
+</body>
+</html>

@@ -15,6 +15,7 @@ const SITE = {
   ],
   nav: [
     { label: 'Projects', href: 'index.html#work', children: 'projects' },
+    { label: 'Timeline', href: 'timeline.html', wide: true }, // phones: inside the Projects menu instead
     { label: 'Certifications', href: 'research.html' },
     { label: 'About',    href: 'about.html' },
   ],
@@ -49,6 +50,8 @@ function buildHeader() {
     if (n.children && Array.isArray(SITE[n.children])) {
       const items = SITE[n.children].map(c =>
         `<a class="dropdown-link" href="${c.href}">${c.label}</a>`
+      ).join('') + SITE.nav.filter(w => w.wide).map(w =>
+        `<a class="dropdown-link nav-narrow" href="${w.href}">${w.label}</a>`
       ).join('');
       return `
         <div class="nav-item has-dropdown">
@@ -56,7 +59,7 @@ function buildHeader() {
           <div class="dropdown">${items}</div>
         </div>`;
     }
-    return `<a href="${href}"${active}>${n.label}</a>`;
+    return `<a href="${href}"${active}${n.wide ? ' class="nav-wide"' : ''}>${n.label}</a>`;
   }).join('');
 
   return `

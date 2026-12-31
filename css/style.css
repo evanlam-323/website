@@ -133,6 +133,9 @@ ul { list-style: none; }
 .has-dropdown:hover .caret,
 .has-dropdown.open .caret { transform: translateY(1px) rotate(180deg); }
 
+/* four links don't fit a phone's bar: Timeline moves into the Projects menu there */
+.nav .nav-narrow { display: none; }
+@media (max-width: 560px) { .nav .nav-wide { display: none; } .nav .nav-narrow { display: block; } }
 /* transparent bridge so the mouse can cross into the menu without closing it */
 .has-dropdown::after {
   content: "";
@@ -490,6 +493,9 @@ body[data-project="atlas"] .project-cover, body[data-project="evtol"] .project-c
 /* still being built: yellow, so it stands apart from results */
 .project-thumb .project-metric.is-wip { background: #ffc83d; color: #0b0b0c; }
 .project-thumb .project-metric.is-paused { background: #d6d5d0; color: #0b0b0c; }
+
+.work-timeline { display: inline-block; margin-top: 26px; font-weight: 600; border-bottom: 2px solid var(--accent); }
+.work-timeline:hover { color: #b8330f; }
 
 /* work-section discipline filters (light background) */
 .work-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
