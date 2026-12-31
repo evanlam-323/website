@@ -40,7 +40,7 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8123
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PROJECTS = {
     'uh88-weather', 'rose-arm', 'mini-bridge', 'steel-bridge',
-    'soma-pump', 'stair-robot', 'kealakehe', 'normal-arm', 'atlas', 'evtol', 'webb-lamp', 'personal',
+    'soma-pump', 'stair-robot', 'kealakehe', 'normal-arm', 'atlas', 'evtol', 'webb-lamp', 'ai-hackathon', 'personal',
 }
 MAX_BYTES = 300 * 1024 * 1024              # 300 MB upload cap
 SAFE = re.compile(r'[^A-Za-z0-9._-]')

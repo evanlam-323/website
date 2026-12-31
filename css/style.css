@@ -447,6 +447,7 @@ ul { list-style: none; }
 body[data-project="atlas"] .project-cover, body[data-project="evtol"] .project-cover { background: #fff; }
 .work-grid a[href="project-atlas.html"] .thumb-img, .work-grid a[href="project-evtol.html"] .thumb-img { object-fit: contain; padding: 44px 12px 12px; }
 .work-grid a[href="project-normal-arm.html"] .thumb-img { object-position: center 24%; }
+.work-grid a[href="project-ai-hackathon.html"] .thumb-img, body[data-project="ai-hackathon"] .project-cover img { object-position: center 52%; }
 .project-thumb {
   position: relative;
   aspect-ratio: 4 / 3;

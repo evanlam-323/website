@@ -94,6 +94,7 @@ function startTimeline() {
       const im = new Image(), m = window.MEDIA && window.MEDIA['images/' + file];
       im.alt = ''; im.decoding = 'async';
       if (/cad/.test(file)) im.className = 'is-cad';
+      im.classList.add('is-off');      // wait behind the cover until it's this one's turn
       im.src = m && m.set ? m.set[0][0] : 'images/' + file;
       it.pic.insertBefore(im, it.bars);
       it.shots.push(im);

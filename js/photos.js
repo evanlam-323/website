@@ -4,7 +4,7 @@
    type captions, then "Copy label sheet" and paste the result back over this file.
    Project ids: uh88-weather · rose-arm · mini-bridge · steel-bridge ·
                 soma-pump · stair-robot · kealakehe · normal-arm ·
-                atlas · evtol · webb-lamp · personal
+                atlas · evtol · webb-lamp · ai-hackathon · personal
    ========================================================================= */
 
 window.PHOTOS = [
@@ -161,4 +161,15 @@ window.PHOTOS = [
   { file: "IMG_0750.mp4", project: "soma-pump", step: "process-7.4", caption: "A closer look at the pump running.", title: "Measuring flow and pressure", desc: "Pumped silicone into a cup on a lab scale, with a pressure sensor on the line.", dir: "videos/soma-pump" },
   { file: "IMG_0697.jpg", project: "soma-pump", step: "gallery", caption: "The scale during a run." },
   { file: "IMG_0394.jpg", project: "mini-bridge", step: "process-5.2", caption: "The bridge holding a full bucket of gravel.", title: "Competition", desc: "Competed at PSWS 2026 and got 5th overall." },
+  { file: "IMG_0838.jpg", project: "rose-arm", step: "process-6", caption: "Team RoSE.", title: "The team", desc: "The people behind the rover." },
+  { file: "IMG_6968.jpg", project: "ai-hackathon", step: "cover", caption: "" },
+  { file: "IMG_6968.jpg", project: "ai-hackathon", step: "process-1.0", caption: "In the auditorium at UC Berkeley.", title: "Kickoff", desc: "Two days to build something useful from nothing." },
+  { file: "IMG_6977.mp4", project: "ai-hackathon", step: "process-2.0", caption: "Set up at a boba shop.", title: "Building Kōkua", desc: "I built the referral emails and match scoring, and fixed the bugs that froze the app.", dir: "videos/ai-hackathon" },
+  { file: "IMG_6980.jpg", project: "ai-hackathon", step: "process-2.1", caption: "Testing the referral emails at 9:21 PM.", title: "Building Kōkua", desc: "I built the referral emails and match scoring, and fixed the bugs that froze the app." },
+  { file: "IMG_6992.mp4", project: "ai-hackathon", step: "process-2.2", caption: "Working through it as a team.", title: "Building Kōkua", desc: "I built the referral emails and match scoring, and fixed the bugs that froze the app.", dir: "videos/ai-hackathon" },
+  { file: "IMG_7007.mp4", project: "ai-hackathon", step: "process-3.0", caption: "Outside on campus.", title: "Wrapping up", desc: "The last day, with a few memories to take home.", dir: "videos/ai-hackathon" },
+  { file: "IMG_7011.jpg", project: "ai-hackathon", step: "process-3.2", caption: "Back in the auditorium.", title: "Wrapping up", desc: "The last day, with a few memories to take home." },
+  { file: "IMG_6987.jpg", project: "ai-hackathon", step: "process-3.1", caption: "The team at the photo booth.", title: "Wrapping up", desc: "The last day, with a few memories to take home." },
+  { file: "IMG_7019.jpg", project: "ai-hackathon", step: "process-3.3", caption: "Refueling after.", title: "Wrapping up", desc: "The last day, with a few memories to take home." },
+  { file: "IMG_7020.jpg", project: "ai-hackathon", step: "timeline", caption: "Back at the room." },
 ];

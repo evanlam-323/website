@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Hackathon — Evan Lam</title>
+  <meta name="description" content="Kōkua, an app that matches social workers’ clients with shelters in Hawaiʻi, built at the 2026 UC Berkeley AI Hackathon." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="AI Hackathon — Evan Lam" />
+  <meta property="og:description" content="Kōkua, an app that matches social workers’ clients with shelters in Hawaiʻi, built at the 2026 UC Berkeley AI Hackathon." />
+  <meta property="og:url" content="https://evanlam.vercel.app/project-ai-hackathon.html" />
+  <meta property="og:image" content="https://evanlam.vercel.app/link-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Evan Lam, mechanical engineering student at UH Mānoa" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&family=Caveat:wght@600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=56" />
+  <script src="js/loader.js?v=56"></script>
+</head>
+<body data-page="project" data-project="ai-hackathon">
+
+  <div id="header-mount"></div>
+
+  <main class="section-dark grid-bg">
+    <div class="page-hero">
+      <a class="back-link" href="index.html#work">← Back to Work</a>
+      <p class="eyebrow">UC Berkeley / June 20 to 21, 2026</p>
+      <h1>AI Hackathon</h1>
+      <p>Our team built Kōkua, a web app that helps social workers in Hawaiʻi match unhoused clients with the right shelter.</p>
+    </div>
+
+    <div class="wrap">
+      <div class="project-cover" data-photo-cover>
+        <img alt="" onerror="this.closest('.project-cover').classList.add('is-empty'); this.remove();" />
+        <span class="tag">FIG. 01 — KICKOFF</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 18h18M5 18V9l7-4 7 4v9M9 18v-5M15 18v-5M12 18v-6"/></svg>
+      </div>
+
+      <section class="project-body">
+        <div class="project-overview">
+          <h2>Overview</h2>
+          <p>Social workers often take notes by hand, then have to know which of dozens of organizations fits each client. Kōkua reads typed or photographed notes, pulls out what matters, and ranks shelters by how well they fit. From there it drafts a referral letter.</p>
+          <p>I worked mostly on the backend: the system that writes and emails referrals, the scoring that ranks matches, and the fixes that kept the app running when a service timed out.</p>
+          <p><a href="https://github.com/hawaii-nc/AI-Hackathon_2026" target="_blank" rel="noopener">See the code on GitHub →</a></p>
+        </div>
+
+        <aside class="project-specs">
+          <h3>Specifications</h3>
+          <dl>
+            <div class="spec-row"><dt>Role</dt><dd>Backend, referrals and scoring</dd></div>
+            <div class="spec-row"><dt>Event</dt><dd>UC Berkeley AI Hackathon</dd></div>
+            <div class="spec-row"><dt>Built with</dt><dd>Python, FastAPI, Gemini, Supabase</dd></div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="process-section process-pile process-pile--index" data-layout="story">
+        <p class="eyebrow">How it was made</p>
+        <h2 class="process-head">Process</h2>
+
+        <div class="pile">
+          <article class="pile-card" data-slot="process-1">
+            <div class="card-head"><span class="card-num">01</span><h4>Kickoff</h4></div>
+            <div class="card-media">
+              <img alt="" loading="lazy" />
+              <div class="media-ph"><span>process-1</span></div>
+            </div>
+            <p class="card-photo-cap" data-cap></p>
+          </article>
+          <article class="pile-card" data-slot="process-2">
+            <div class="card-head"><span class="card-num">02</span><h4>Building Kōkua</h4></div>
+            <div class="card-media">
+              <img alt="" loading="lazy" />
+              <div class="media-ph"><span>process-2</span></div>
+            </div>
+            <p class="card-photo-cap" data-cap></p>
+          </article>
+          <article class="pile-card" data-slot="process-3">
+            <div class="card-head"><span class="card-num">03</span><h4>Wrapping up</h4></div>
+            <div class="card-media">
+              <img alt="" loading="lazy" />
+              <div class="media-ph"><span>process-3</span></div>
+            </div>
+            <p class="card-photo-cap" data-cap></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="gallery-section">
+        <p class="eyebrow">Gallery</p>
+        <h2 class="process-head">Renders &amp; Photos</h2>
+        <div class="gallery-grid" data-gallery></div>
+      </section>
+
+      <div class="project-next">
+        <span class="label">Next Project</span>
+        <a href="project-soma-pump.html">Additive Pump Subsystem →</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+  <script src="js/media.js?v=56"></script>
+  <script src="js/photos.js?v=56"></script>
+  <script src="js/main.js?v=56"></script>
+</body>
+</html>

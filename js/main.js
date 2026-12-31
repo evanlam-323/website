@@ -26,6 +26,7 @@ const SITE = {
     { label: 'Robotic Arm',             href: 'project-normal-arm.html' },
     { label: 'James Webb Lamp',         href: 'project-webb-lamp.html' },
     { label: 'UH 88″ Weather Sensor',   href: 'project-uh88-weather.html' },
+    { label: 'AI Hackathon',            href: 'project-ai-hackathon.html' },
     { label: 'Additive Pump Subsystem', href: 'project-soma-pump.html' },
     { label: '6 DOF Arm',               href: 'project-rose-arm.html' },
     { label: '3D-Printed Mini-Bridge',  href: 'project-mini-bridge.html' },
@@ -1076,13 +1077,13 @@ function warmVideos(scope) {
   }));
 }
 
-const MOVE_PROJECTS = ['uh88-weather', 'rose-arm', 'mini-bridge', 'steel-bridge', 'soma-pump', 'stair-robot', 'kealakehe', 'normal-arm', 'atlas', 'evtol', 'webb-lamp', 'personal'];
+const MOVE_PROJECTS = ['uh88-weather', 'rose-arm', 'mini-bridge', 'steel-bridge', 'soma-pump', 'stair-robot', 'kealakehe', 'normal-arm', 'atlas', 'evtol', 'webb-lamp', 'ai-hackathon', 'personal'];
 // How many process-step cards each project page actually has. The mover only
 // offers slots that exist on the target page — moving a photo to a step the page
 // doesn't have would just make it disappear.
 const PROCESS_STEP_COUNTS = {
-  'uh88-weather': 5, 'rose-arm': 5, 'mini-bridge': 5, 'steel-bridge': 5,
-  'soma-pump': 7, 'stair-robot': 5, 'kealakehe': 5, 'normal-arm': 4, 'atlas': 0, 'evtol': 3, 'webb-lamp': 4, 'personal': 0,
+  'uh88-weather': 5, 'rose-arm': 6, 'mini-bridge': 5, 'steel-bridge': 5,
+  'soma-pump': 7, 'stair-robot': 5, 'kealakehe': 5, 'normal-arm': 4, 'atlas': 0, 'evtol': 3, 'webb-lamp': 4, 'ai-hackathon': 3, 'personal': 0,
 };
 
 /* A process step can hold several photos, shown as a mini-bridge-style pager
