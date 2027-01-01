@@ -7,6 +7,12 @@
   if (!stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cards = [...stage.children], N = cards.length, EVERY = 4200, MOVE = 980;
   let at = 0, seen = false, held = false, timer = 0;
+  const bars = document.createElement('div');
+  bars.className = 'cycle-bars';
+  bars.setAttribute('aria-hidden', 'true');
+  bars.style.setProperty('--every', EVERY + 'ms');
+  bars.innerHTML = '<i></i>'.repeat(N);
+  stage.after(bars);
   const card = i => cards[i % N];
 
   const put = (el, slot) => {
@@ -26,7 +32,11 @@
   };
   const plan = () => {
     clearTimeout(timer);
-    if (seen && !held && !document.hidden) timer = setTimeout(() => { turn(); plan(); }, EVERY);
+    [...bars.children].forEach(b => b.classList.remove('run'));
+    if (!seen || held || document.hidden) return;
+    bars.offsetWidth;                                       // so the line starts again from empty
+    bars.children[at].classList.add('run');
+    timer = setTimeout(() => { turn(); plan(); }, EVERY);
   };
 
   stage.addEventListener('focusin', e => { held = e.target.matches(':focus-visible'); plan(); });

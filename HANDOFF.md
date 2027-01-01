@@ -12,7 +12,7 @@ Context for another chat/session to continue the work. Delete this file when don
   - **`python -m http.server 8123`** — plain static (config **`portfolio`**). Works, but the trimmer falls back to download instead of auto-saving.
   - `.claude/launch.json` (git-ignored, local-only) also has `portfolio-alt` 8137, `site-preview` 8150, `photo-organizer` 8199.
 
-## Current state (Dec 27 2026, assets at `?v=57`): read this first, it overrides anything older below
+## Current state (Dec 27 2026, assets at `?v=58`): read this first, it overrides anything older below
 - **Look:** the original dark and orange theme, all in `css/style.css`. Projects page grid (`projects.html`): two per row with the right column set lower (one per row on phones), newest project first, `is-wip` on a chip makes it yellow, `is-paused` grey; the photo zooms on hover inside its frame.
 - **Front page (`css/cycle.css`, `js/cycle.js`):** "Selected work" rotates all 12 projects on its own, bottom right to top right to the big spot. No buttons, on purpose. Cards sit in `index.html` strongest first; a new project needs a card there too. Reduced motion shows the first three, still.
 - **Project order** lives in three places: the cards in `projects.html`, `SITE.projects` in `js/main.js`, and each page's "Next project" link.
