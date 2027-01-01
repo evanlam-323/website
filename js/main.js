@@ -14,9 +14,9 @@ const SITE = {
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/evan-lam323' },
   ],
   nav: [
-    { label: 'Projects', href: 'index.html#work', children: 'projects' },
-    { label: 'Timeline', href: 'timeline.html', wide: true }, // phones: inside the Projects menu instead
-    { label: 'Certifications', href: 'research.html' },
+    { label: 'Projects', href: 'projects.html', children: 'projects' },
+    { label: 'Timeline', href: 'timeline.html', wide: true }, // small phones: inside the Projects menu instead
+    { label: 'Certifications', short: 'Certs', href: 'research.html' },
     { label: 'About',    href: 'about.html' },
   ],
   // Individual project pages — shown in the Projects dropdown.
@@ -60,7 +60,8 @@ function buildHeader() {
           <div class="dropdown">${items}</div>
         </div>`;
     }
-    return `<a href="${href}"${active}${n.wide ? ' class="nav-wide"' : ''}>${n.label}</a>`;
+    return `<a href="${href}"${active}${n.wide ? ' class="nav-wide"' : ''}>${n.short
+      ? `<span class="nav-long">${n.label}</span><span class="nav-short" aria-label="${n.label}">${n.short}</span>` : n.label}</a>`;
   }).join('');
 
   return `
@@ -2287,7 +2288,7 @@ function initMediaPrefetch() {
       img.loading = 'eager';
       return settle(img);
     });
-    if (document.body.dataset.page === 'index') {
+    if (document.body.dataset.page === 'projects') {
       document.querySelectorAll('.work-grid img.thumb-img').forEach(t => jobs.push(() => {
         const pre = new Image();
         setImg(pre, t.dataset.src || t.getAttribute('src'), SIZES.cover);

@@ -1,0 +1,54 @@
+/* Front page "Selected work": three cards on show, all 12 taking turns.
+   js/cycle.js moves the classes along: s2 (bottom right) > s1 (top right) > s0 (big) > out. */
+.cycle { background: var(--light); color: #0b0b0c; }
+.cycle-wrap { max-width: var(--maxw); margin: 0 auto; padding: clamp(84px, 12vh, 120px) var(--pad) clamp(70px, 9vw, 120px); }
+#work.cycle { scroll-margin-top: 0; }
+.cycle h2 { font: 900 clamp(2.2rem, min(6.4vw, 9.5vh), 5.8rem)/.95 var(--font-display); letter-spacing: -.02em; margin-bottom: clamp(14px, 3vh, 32px); }
+.cycle h3 { font: 800 clamp(1.25rem, 2.2vw, 2rem)/1 var(--font-display); letter-spacing: -.015em; text-wrap: balance; }
+
+.cycle-stage {
+  --gap: 20px;
+  --sw: calc(42% - var(--gap) / 2); --sh: calc(50% - var(--gap) / 2);   /* small card */
+  --bw: calc(58% - var(--gap) / 2); --bh: 100%;                         /* big card */
+  --x1: calc(58% + var(--gap) / 2); --y1: 0px;
+  --x2: var(--x1); --y2: calc(50% + var(--gap) / 2);
+  position: relative; height: clamp(360px, calc(80vh - 84px), 860px); overflow: hidden; border-radius: 14px;
+}
+.cycle-card {
+  --t: .95s cubic-bezier(.6, .02, .2, 1);
+  position: absolute; left: var(--x2); top: calc(100% + var(--gap)); width: var(--sw); height: var(--sh);
+  overflow: hidden; border-radius: 14px; background: #111; color: #fff; visibility: hidden; z-index: 1;
+}
+.cycle-card:is(.s0, .s1, .s2, .out) { visibility: visible; transition: left var(--t), top var(--t), width var(--t), height var(--t), opacity .7s, scale var(--t); }
+.cycle-card.s0, .cycle-card.out { left: 0; top: 0; width: var(--bw); height: var(--bh); z-index: 3; }
+.cycle-card.out { z-index: 0; scale: .94; opacity: 0; }
+.cycle-card.s1 { left: var(--x1); top: var(--y1); z-index: 2; }
+.cycle-card.s2 { top: var(--y2); }
+.cycle-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+.cycle-card.is-cad { background: #fff; }
+.cycle-card.is-cad img { object-fit: contain; padding: 4% 4% 16%; }
+.cycle-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8, 8, 9, .93), rgba(8, 8, 9, .55) 34%, rgba(8, 8, 9, 0) 68%); }
+.cycle-card:focus-visible { outline: 4px solid var(--accent); outline-offset: -4px; }
+@media (hover: hover) { .cycle-card:hover img { transform: scale(1.04); } }
+
+.cycle-big, .cycle-small { position: absolute; z-index: 1; left: 26px; right: 26px; bottom: 22px; transition: opacity .2s; }
+.cycle-big { opacity: 0; }
+.cycle-big h3 { font-size: clamp(1.9rem, min(4vw, 7vh), 3.7rem); margin: 6px 0 10px; }
+.cycle-big p:first-child { font-weight: 500; }
+.cycle-big p:last-child { max-width: 52ch; }
+.cycle-card:is(.s0, .out) .cycle-small { opacity: 0; }
+.cycle-card.s0 .cycle-big { opacity: 1; transition: opacity .45s .6s; }
+
+.cycle-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 44px; margin-top: 30px; font: 800 1.15rem/1.3 var(--font-display); }
+.cycle-links a { border-bottom: 3px solid var(--accent); }
+.cycle-links a:hover { color: #b8330f; }
+
+/* phones: big card on top, the two small ones side by side under it */
+@media (max-width: 760px) {
+  .cycle-stage { --gap: 12px; --bw: 100%; --bh: calc(68% - var(--gap)); --sw: calc(50% - var(--gap) / 2); --sh: 32%; --x1: 0px; --y1: 68%; --x2: calc(50% + var(--gap) / 2); --y2: 68%; height: clamp(440px, calc(100svh - 210px), 720px); }
+  .cycle-big { left: 18px; right: 18px; bottom: 16px; }
+  .cycle-big h3 { font-size: 2rem; margin-bottom: 0; }
+  .cycle-big p:last-child { display: none; }
+  .cycle-small { left: 12px; right: 10px; bottom: 11px; }
+  .cycle-small h3 { font-size: 1.1rem; line-height: 1.1; }
+}

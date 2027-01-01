@@ -32,7 +32,16 @@
   height: 100%; display: grid; place-content: center; text-align: center;
   background: var(--amber-2); color: #2c1a0b; font: 400 1.5rem/1 var(--retro);
 }
-.tl-face b { display: block; font-weight: 400; font-size: 4.6rem; line-height: .9; }
+/* certifications: one sheet of issuer marks, sized to the card so it shrinks with it */
+.tl-pic:has(.tl-certs) { container-type: inline-size; cursor: pointer; }
+.tl-certs {
+  height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1px;
+  background: #d8cdb8; color: #2c1a0b; font: 600 4.1cqw/1.25 var(--font-body);
+}
+.tl-certs > div { background: #fffaf0; display: grid; align-content: center; justify-items: center; gap: 2.6cqw; text-align: center; padding: 2cqw; }
+.tl-certs img { width: 25cqw; height: auto; object-fit: contain; position: static; }
+.tl-certs svg { width: 27cqw; height: auto; }
+.tl-certs b { font: 400 8.6cqw/1 var(--retro); }
 
 .tl-meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
@@ -75,6 +84,8 @@
   background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px);
   box-shadow: inset 0 0 90px 20px rgba(0,0,0,.6);
 }
+.is-live .tl-crt { touch-action: pan-y; cursor: grab; }
+.is-dragging .tl-crt, .is-dragging .tl-pic { cursor: grabbing; user-select: none; }
 .is-live .tl-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .is-live .tl-list, .is-live .tl-item { display: contents; }
 .is-live .tl-pic--list { display: none; }
@@ -82,9 +93,10 @@
 /* opening: title above the strand, the rest below it */
 .is-live .tl-intro {
   position: absolute; z-index: 3; inset: 0 var(--edge) 0 47%; margin: 0;
-  opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s;
+  visibility: hidden;
 }
-.is-live:not(.is-booting) .tl-intro.is-current { opacity: 1; visibility: visible; transition: opacity .6s ease .1s; }
+.is-live:not(.is-booting) .tl-intro.is-current { visibility: visible; animation: tl-in .6s ease; }
+@keyframes tl-in { from { opacity: 0; } }
 .is-live .tl-title { position: absolute; bottom: 62%; margin: 0; font-size: min(9.4vw, calc(19vh / var(--s))); line-height: .9; }
 .is-live .tl-lede { position: absolute; top: 64%; font-size: 1.15rem; }
 .is-live .tl-start {
@@ -114,20 +126,17 @@
 
 .is-live .tl-copy {
   position: absolute; z-index: 3; left: var(--edge); width: min(500px, calc(100% - 40px));
-  opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .15s ease, transform .15s ease;
+  opacity: 0; pointer-events: none;   /* fade and slide are set by the scroll position */
 }
 .is-live .tl-copy.is-high { top: clamp(14px, 4vh, 44px); }
 .is-live .tl-copy.is-low { bottom: clamp(12px, 4vh, 44px); }
-.is-live .tl-copy.is-current {
-  opacity: 1; transform: none; pointer-events: auto;
-  transition: opacity .35s ease .1s, transform .45s var(--ease) .1s;
-}
+.is-live .tl-copy.is-current { pointer-events: auto; }
 .is-live .tl-pic {
   position: absolute; z-index: 2; left: 0; top: 0; width: var(--pic-w); will-change: transform;
   box-shadow: 0 0 34px rgba(255, 140, 30, .45);
 }
 
-.is-live .tl-pic img { position: absolute; inset: 0; transition: opacity .45s ease; }
+.is-live .tl-pic > img { position: absolute; inset: 0; transition: opacity .45s ease; }
 .is-live .tl-pic img.is-off { opacity: 0; }
 .is-live .tl-bars { display: flex; gap: 4px; position: absolute; left: 9px; right: 9px; top: 9px; }
 .tl-bars i { --f: 0; flex: 1; height: 4px; border-radius: 2px; overflow: hidden; background: rgba(20, 10, 4, .6); }
@@ -136,6 +145,7 @@
 /* year strip, set into the case */
 .is-live .tl-strip {
   --at: 0;
+  touch-action: pan-y;
   display: flex; position: absolute; bottom: 0; left: 24px; right: 24px; height: 50px; max-width: 1240px; margin: 0 auto;
 }
 .tl-strip::before, .tl-strip::after {

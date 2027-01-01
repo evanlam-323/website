@@ -1,0 +1,36 @@
+/* Front page "Selected work": every few seconds the bottom right project moves up,
+   the top right one grows into the big spot, and a new one comes in from below.
+   It runs on its own. It only rests while it is off screen, the tab is hidden, or a
+   keyboard user is on a card. With reduced motion it stays on the first three. */
+(() => {
+  const stage = document.querySelector('.cycle-stage');
+  if (!stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cards = [...stage.children], N = cards.length, EVERY = 4200, MOVE = 980;
+  let at = 0, seen = false, held = false, timer = 0;
+  const card = i => cards[i % N];
+
+  const put = (el, slot) => {
+    el.classList.remove('s0', 's1', 's2', 'out');
+    if (slot) el.classList.add(slot);
+    const live = /^s/.test(slot);
+    el.tabIndex = live ? 0 : -1;
+    el.setAttribute('aria-hidden', String(!live));
+  };
+  const turn = () => {
+    const old = card(at);
+    put(old, 'out');
+    for (let k = 1; k < 4; k++) put(card(at + k), 's' + (k - 1));
+    at = (at + 1) % N;
+    setTimeout(() => put(old, ''), MOVE);
+    card(at + 3).querySelector('img').loading = 'eager';   // the next one in is ready before it shows
+  };
+  const plan = () => {
+    clearTimeout(timer);
+    if (seen && !held && !document.hidden) timer = setTimeout(() => { turn(); plan(); }, EVERY);
+  };
+
+  stage.addEventListener('focusin', e => { held = e.target.matches(':focus-visible'); plan(); });
+  stage.addEventListener('focusout', () => { held = false; plan(); });
+  document.addEventListener('visibilitychange', plan);
+  new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; plan(); }, { threshold: .35 }).observe(stage);
+})();

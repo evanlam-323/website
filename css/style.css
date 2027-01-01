@@ -133,9 +133,10 @@ ul { list-style: none; }
 .has-dropdown:hover .caret,
 .has-dropdown.open .caret { transform: translateY(1px) rotate(180deg); }
 
-/* four links don't fit a phone's bar: Timeline moves into the Projects menu there */
-.nav .nav-narrow { display: none; }
-@media (max-width: 560px) { .nav .nav-wide { display: none; } .nav .nav-narrow { display: block; } }
+/* narrow windows: "Certs" makes room for Timeline; the smallest phones get Timeline in the Projects menu */
+.nav .nav-narrow, .nav .nav-short { display: none; }
+@media (max-width: 560px) { .nav .nav-long { display: none; } .nav .nav-short { display: inline; } }
+@media (max-width: 370px) { .nav .nav-wide { display: none; } .nav .nav-narrow { display: block; } }
 /* transparent bridge so the mouse can cross into the menu without closing it */
 .has-dropdown::after {
   content: "";
@@ -150,6 +151,8 @@ ul { list-style: none; }
   left: 50%;
   transform: translateX(-50%) translateY(8px);
   min-width: 250px;
+  max-height: calc(100vh - 90px);   /* short windows: scroll inside the menu */
+  overflow-y: auto; overscroll-behavior: contain;
   background: rgba(14,14,16,.98);
   backdrop-filter: blur(16px);
   border: 1px solid var(--line);
@@ -170,7 +173,9 @@ ul { list-style: none; }
   pointer-events: auto;
   transform: translateX(-50%) translateY(0);
 }
+@media (min-width: 441px) and (max-width: 560px) { .dropdown { display: grid; grid-template-columns: 1fr 1fr; } }
 .dropdown-link {
+  flex: none;
   font-family: var(--font-mono);
   font-size: .76rem;
   letter-spacing: .08em;
@@ -418,6 +423,7 @@ ul { list-style: none; }
 
 /* offset anchor jumps so the fixed header doesn't cover the target */
 #work { scroll-margin-top: 90px; }
+.section-pad.projects-page { padding-top: clamp(104px, 11vw, 150px); }   /* clears the fixed header */
 
 .section-head {
   font-family: var(--font-display);
@@ -1664,7 +1670,9 @@ body[data-project="stair-robot"] .pile-card[data-slot="process-1"] .card-media i
      and let it open rightward across the row, pinned inside both
      viewport margins. This can't be cut off on either side. */
   .nav-item.has-dropdown { position: static; }
-  .has-dropdown::after { display: none; } /* drop the hover bridge; mobile is tap-based */
+  /* a small desktop window still has a mouse: while hovered, bridge the bar's lower edge down to the menu */
+  .has-dropdown::after { display: none; top: calc(100% - 26px); left: 16px; right: 16px; height: 28px; }
+  .has-dropdown:hover::after { display: block; }
   .dropdown {
     top: 100%;
     left: 16px;

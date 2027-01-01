@@ -17,8 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=56" />
-  <script src="js/loader.js?v=56"></script>
+  <link rel="stylesheet" href="css/style.css?v=57" />
+  <link rel="stylesheet" href="css/cycle.css?v=57" />
+  <script src="js/loader.js?v=57"></script>
 </head>
 <body data-page="index">
 
@@ -53,229 +54,82 @@
     </div>
   </section>
 
-  <!-- ============ WORK ============ -->
-  <section id="work" class="section-light section-pad">
-    <div class="wrap">
-      <div class="reveal">
-        <h2 class="section-head">Work</h2>
-        <div class="section-rule"></div>
-        <a class="work-timeline" href="timeline.html">See it as a timeline</a>
-      </div>
-
-      <div class="work-filters reveal">
-        <button class="work-filter is-active" data-disc="all">All</button>
-        <button class="work-filter" data-disc="robotics">Robotics</button>
-        <button class="work-filter" data-disc="structures">Structures</button>
-        <button class="work-filter" data-disc="additive">Additive Mfg</button>
-        <button class="work-filter" data-disc="software">Software</button>
-      </div>
-
-      <div class="work-grid">
-        <a class="project reveal" data-disc="robotics" href="project-atlas.html">
-          <div class="project-thumb">
-            <span class="index">01 / ROBOTICS</span>
-            <span class="project-metric is-wip">In Progress</span>
-            <img class="thumb-img" src="media/images/atlas-cad-640.webp" srcset="media/images/atlas-cad-640.webp 640w, media/images/atlas-cad-724.webp 724w" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 48vw" data-src="images/atlas-cad.jpg" alt="Atlas" onerror="this.remove()" />
-          </div>
-          <div class="project-text">
-            <div class="project-meta">
-              <span class="project-cat">Aphotic</span>
-              <span class="project-year">2026</span>
-            </div>
-            <h3 class="project-title">Atlas</h3>
-            <p class="project-desc">A solar-powered boat with a deep keel, now being built.</p>
-          </div>
+  <!-- ============ WORK ============
+       All 12 projects take turns in the big spot (js/cycle.js, css/cycle.css).
+       The first three cards are what shows before it starts. Full list: projects.html -->
+  <section id="work" class="cycle">
+    <div class="cycle-wrap">
+      <h2>Selected work</h2>
+      <div class="cycle-stage">
+        <a class="cycle-card s0" href="project-uh88-weather.html" aria-label="UH 88″ Weather Sensor">
+          <img loading="lazy" src="media/images/uh88-cover-1506.webp" srcset="media/images/uh88-cover-640.webp 640w, media/images/uh88-cover-1000.webp 1000w, media/images/uh88-cover-1506.webp 1506w" sizes="(max-width:760px) 92vw, 54vw" style="object-position:50% 57%" alt="Evan beside the sensor arm in the open telescope dome" decoding="async">
+          <div class="cycle-big"><p>Institute for Astronomy, Summer 2026</p><h3>UH 88″ Weather Sensor</h3><p>A sensor arm for the telescope on Maunakea. It reaches past the shutter to read the sky, then stows clear so the dome can close.</p></div>
+          <div class="cycle-small"><h3>UH 88″ Weather Sensor</h3></div>
         </a>
-
-        <a class="project reveal" data-disc="robotics" href="project-evtol.html">
-          <div class="project-thumb">
-            <span class="index">02 / ROBOTICS</span>
-            <span class="project-metric is-wip">Work in Progress</span>
-            <img class="thumb-img" src="media/images/evtol-cad-640.webp" srcset="media/images/evtol-cad-640.webp 640w, media/images/evtol-cad-1000.webp 1000w, media/images/evtol-cad-1206.webp 1206w" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 48vw" data-src="images/evtol-cad.jpg" alt="eVTOL Drone" onerror="this.remove()" />
-          </div>
-          <div class="project-text">
-            <div class="project-meta">
-              <span class="project-cat">Personal Project</span>
-              <span class="project-year">2026</span>
-            </div>
-            <h3 class="project-title">eVTOL Drone</h3>
-            <p class="project-desc">A 3D-printed drone that lifts off straight up, then flies on its wings.</p>
-          </div>
+        <a class="cycle-card s1" href="project-rose-arm.html" aria-label="6 DOF Arm">
+          <img loading="lazy" src="media/images/IMG_7334-1459.webp" srcset="media/images/IMG_7334-640.webp 640w, media/images/IMG_7334-1000.webp 1000w, media/images/IMG_7334-1459.webp 1459w" sizes="(max-width:760px) 92vw, 54vw" style="object-position:72% 50%" alt="The rover and its arm in the desert" decoding="async">
+          <div class="cycle-big"><p>Team RoSE, 2024 to 2026</p><h3>6 DOF Arm</h3><p>A robotic arm for a Mars-style rover, with a differential-drive wrist that packs two motions into one stiff joint.</p></div>
+          <div class="cycle-small"><h3>6 DOF Arm</h3></div>
         </a>
-
-        <a class="project reveal" data-disc="robotics" href="project-normal-arm.html">
-          <div class="project-thumb">
-            <span class="index">03 / ROBOTICS</span>
-            <span class="project-metric">Hi-Pot Testing</span>
-            <img class="thumb-img" src="media/images/IMG_0625-640.webp" srcset="media/images/IMG_0625-640.webp 640w, media/images/IMG_0625-1000.webp 1000w, media/images/IMG_0625-1500.webp 1500w" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 48vw" data-src="images/IMG_0625.jpg" alt="Robotic Arm" onerror="this.remove()" />
-          </div>
-          <div class="project-text">
-            <div class="project-meta">
-              <span class="project-cat">Form Industries</span>
-              <span class="project-year">2026</span>
-            </div>
-            <h3 class="project-title">Robotic Arm</h3>
-            <p class="project-desc">Hi-pot testing with an Anvil robot, a rolling mount for a larger arm, and safer browser controls for a smaller one.</p>
-          </div>
+        <a class="cycle-card s2" href="project-stair-robot.html" aria-label="Stair-Climbing Robot">
+          <img loading="lazy" src="media/images/stairmaster-cover-1500.webp" srcset="media/images/stairmaster-cover-640.webp 640w, media/images/stairmaster-cover-1000.webp 1000w, media/images/stairmaster-cover-1500.webp 1500w" sizes="(max-width:760px) 92vw, 54vw" style="object-position:50% 62%" alt="The wooden stair-climbing robot on a table" decoding="async">
+          <div class="cycle-big"><p>ME 213, UH Mānoa, Fall 2025</p><h3>Stair-Climbing Robot</h3><p>It climbs a 45° incline without breaking the egg it carries. I designed the lever that picks the egg up and holds it.</p></div>
+          <div class="cycle-small"><h3>Stair-Climbing Robot</h3></div>
         </a>
-
-        <a class="project reveal" data-disc="additive" href="project-webb-lamp.html">
-          <div class="project-thumb">
-            <span class="index">04 / ADDITIVE MFG</span>
-            <span class="project-metric">Workshop</span>
-            <img class="thumb-img" src="media/images/IMG_0248-640.webp" srcset="media/images/IMG_0248-640.webp 640w, media/images/IMG_0248-1000.webp 1000w, media/images/IMG_0248-1500.webp 1500w" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 48vw" data-src="images/IMG_0248.jpg" alt="James Webb Lamp" onerror="this.remove()" />
-          </div>
-          <div class="project-text">
-            <div class="project-meta">
-              <span class="project-cat">Make and Take workshop</span>
-              <span class="project-year">Sep 2026</span>
-            </div>
-            <h3 class="project-title">James Webb Lamp</h3>
-            <p class="project-desc">A night lamp shaped like the telescope’s mirror. I designed three versions, then hosted a workshop where people built their own.</p>
-          </div>
+        <a class="cycle-card" href="project-normal-arm.html" aria-label="Robotic Arm" tabindex="-1" aria-hidden="true">
+          <img loading="lazy" src="media/images/IMG_0625-1500.webp" srcset="media/images/IMG_0625-640.webp 640w, media/images/IMG_0625-1000.webp 1000w, media/images/IMG_0625-1500.webp 1500w" sizes="(max-width:760px) 92vw, 54vw" style="object-position:50% 40%" alt="A robot arm on its stand in the shop" decoding="async">
+          <div class="cycle-big"><p>Form Industries, 2026</p><h3>Robotic Arm</h3><p>Hi-pot testing with an Anvil robot, a rolling mount for a larger arm, and safer browser controls for a smaller one.</p></div>
+          <div class="cycle-small"><h3>Robotic Arm</h3></div>
         </a>
-
-        <a class="project reveal" data-disc="robotics" href="project-uh88-weather.html">
-          <div class="project-thumb">
-            <span class="index">05 / ROBOTICS</span>
-            <span class="project-metric">Maunakea</span>
-            <img class="thumb-img" src="media/images/uh88-cover-640.webp" srcset="media/images/uh88-cover-640.webp 640w, media/images/uh88-cover-1000.webp 1000w, media/images/uh88-cover-1506.webp 1506w" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 48vw" data-src="images/uh88-cover.jpg" alt="UH 88″ Deployable Weather Sensor" onerror="this.remove()" />
-            <svg class="thumb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 2v6M12 22v-4M4.9 4.9l3 3M16.1 16.1l3 3M2 12h6M22 12h-4M4.9 19.1l3-3M16.1 7.9l3-3"/><circle cx="12" cy="12" r="3"/></svg>
-          </div>
-          <div class="project-text">
-          <div class="project-meta">
-            <span class="project-cat">Institute for Astronomy (<span class="brand">IfA</span>)</span>
-            <span class="project-year">Summer 2026</span>
-          </div>
-          <h3 class="project-title">UH 88″ Deployable Weather Sensor</h3>
-          <p class="project-desc">A deployable arm that extends a cloud sensor over the UH 88-inch telescope's shutter on Maunakea, then stows clear — rated for 60 mph winds, driven by encoded linear rails, a Raspberry Pi 5, and a web control panel.</p>
-          </div>
+        <a class="cycle-card is-cad" href="project-evtol.html" aria-label="eVTOL Drone" tabindex="-1" aria-hidden="true">
+          <img loading="lazy" src="media/images/evtol-cad-1206.webp" srcset="media/images/evtol-cad-640.webp 640w, media/images/evtol-cad-1000.webp 1000w, media/images/evtol-cad-1206.webp 1206w" sizes="(max-width:760px) 92vw, 54vw" style="object-position:50% 30%" alt="CAD model of the blue drone" decoding="async">
+          <div class="cycle-big"><p>Personal project, 2026</p><h3>eVTOL Drone</h3><p>A 3D-printed drone that lifts off straight up, then flies on its wings.</p></div>
+          <div class="cycle-small"><h3>eVTOL Drone</h3></div>
         </a>
-
-        <a class="project reveal" data-disc="software" href="project-ai-hackathon.html">
-          <div class="project-thumb">
-            <span class="index">06 / SOFTWARE</span>
-            <span class="project-metric">Hackathon</span>
-            <img class="thumb-img" src="media/images/IMG_6968-640.webp" srcset="media/images/IMG_6968-640.webp 640w, media/images/IMG_6968-1000.webp 1000w, media/images/IMG_6968-1500.webp 1500w" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 48vw" data-src="images/IMG_6968.jpg" alt="AI Hackathon" onerror="this.remove()" />
-          </div>
-          <div class="project-text">
-            <div class="project-meta">
-              <span class="project-cat">UC Berkeley</span>
-              <span class="project-year">Jun 2026</span>
-            </div>
-            <h3 class="project-title">AI Hackathon</h3>
-            <p class="project-desc">Kōkua, a web app that matches social workers’ clients with shelters in Hawaiʻi. I built the referral emails and match scoring.</p>
-          </div>
+        <a class="cycle-card" href="project-ai-hackathon.html" aria-label="AI Hackathon" tabindex="-1" aria-hidden="true">
+          <img loading="lazy" src="media/images/IMG_6968-1500.webp" srcset="media/images/IMG_6968-640.webp 640w, media/images/IMG_6968-1000.webp 1000w, media/images/IMG_6968-1500.webp 1500w" sizes="(max-width:760px) 92vw, 54vw" style="object-position:50% 50%" alt="The stage at the UC Berkeley AI Hackathon" decoding="async">
+          <div class="cycle-big"><p>UC Berkeley, June 2026</p><h3>AI Hackathon</h3><p>Kōkua, a web app that matches social workers’ clients with shelters in Hawaiʻi. I built the referral emails and match scoring.</p></div>
+          <div class="cycle-small"><h3>AI Hackathon</h3></div>
         </a>
-
-        <a class="project reveal" data-disc="additive" href="project-soma-pump.html">
-          <div class="project-thumb">
-            <span class="index">07 / ADDITIVE MFG</span>
-            <span class="project-metric is-paused">Paused for now</span>
-            <img class="thumb-img" src="media/images/pumpcover-640.webp" srcset="media/images/pumpcover-640.webp 640w, media/images/pumpcover-1000.webp 1000w, media/images/pumpcover-1600.webp 1600w" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 48vw" data-src="images/pumpcover.jpg" alt="Additive Pump Subsystem" onerror="this.remove()" />
-            <svg class="thumb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>
-          </div>
-          <div class="project-text">
-          <div class="project-meta">
-            <span class="project-cat"><span class="brand">SoMa</span> Lab</span>
-            <span class="project-year">Since 2025</span>
-          </div>
-          <h3 class="project-title">Additive Pump Subsystem</h3>
-          <p class="project-desc">A pump subsystem for a custom additive-manufacturing platform tuned for elastic and compliant materials. Findings presented at the UROP symposium.</p>
-          </div>
+        <a class="cycle-card" href="project-mini-bridge.html" aria-label="3D-Printed Mini-Bridge" tabindex="-1" aria-hidden="true">
+          <img loading="lazy" src="media/images/IMG_5974-1500.webp" srcset="media/images/IMG_5974-640.webp 640w, media/images/IMG_5974-1000.webp 1000w, media/images/IMG_5974-1500.webp 1500w" sizes="(max-width:760px) 92vw, 54vw" style="object-position:50% 72%" alt="The rainbow printed bridge under a load tester" decoding="async">
+          <div class="cycle-big"><p>ASCE, 2025 to 2026</p><h3>3D-Printed Mini-Bridge</h3><p>I led a team of 4 to design, print and test a bridge that holds over 70 lbs.</p></div>
+          <div class="cycle-small"><h3>3D-Printed Mini-Bridge</h3></div>
         </a>
-
-        <a class="project reveal" data-disc="robotics" href="project-rose-arm.html">
-          <div class="project-thumb">
-            <span class="index">08 / ROBOTICS</span>
-            <span class="project-metric">24th / 114</span>
-            <img class="thumb-img" src="media/images/IMG_7334-640.webp" srcset="media/images/IMG_7334-640.webp 640w, media/images/IMG_7334-1000.webp 1000w, media/images/IMG_7334-1459.webp 1459w" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 48vw" data-src="images/IMG_7334.jpg" alt="6 DOF Arm" onerror="this.remove()" />
-            <svg class="thumb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14 3v4a2 2 0 0 0 2 2h4"/><path d="M8 3H5a2 2 0 0 0-2 2v6"/><path d="M3 15v4a2 2 0 0 0 2 2h6"/><circle cx="16" cy="16" r="5"/><path d="M16 13v-2M16 21v-2M13 16h-2M21 16h-2"/></svg>
-          </div>
-          <div class="project-text">
-          <div class="project-meta">
-            <span class="project-cat">Team <span class="brand">RoSE</span></span>
-            <span class="project-year">2024 — 2026</span>
-          </div>
-          <h3 class="project-title">6 DOF Arm</h3>
-          <p class="project-desc">Full radial-accessibility robotic arm with a differential-drive wrist and 3-phase motors. 24th / 114 globally at the 2025 University Rover Competition.</p>
-          </div>
+        <a class="cycle-card" href="project-soma-pump.html" aria-label="Additive Pump Subsystem" tabindex="-1" aria-hidden="true">
+          <img loading="lazy" src="media/images/pumpcover-1600.webp" srcset="media/images/pumpcover-640.webp 640w, media/images/pumpcover-1000.webp 1000w, media/images/pumpcover-1600.webp 1600w" sizes="(max-width:760px) 92vw, 54vw" style="object-position:55% 50%" alt="The printed pump on the bench" decoding="async">
+          <div class="cycle-big"><p>SoMa Lab, since 2025</p><h3>Additive Pump Subsystem</h3><p>A pump for a custom 3D printer that works with soft, stretchy materials. Presented at the UROP symposium.</p></div>
+          <div class="cycle-small"><h3>Additive Pump Subsystem</h3></div>
         </a>
-
-        <a class="project reveal" data-disc="structures" href="project-mini-bridge.html">
-          <div class="project-thumb">
-            <span class="index">09 / STRUCTURES</span>
-            <span class="project-metric">70+ lbs</span>
-            <img class="thumb-img" src="media/images/IMG_5974-640.webp" srcset="media/images/IMG_5974-640.webp 640w, media/images/IMG_5974-1000.webp 1000w, media/images/IMG_5974-1500.webp 1500w" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 48vw" data-src="images/IMG_5974.jpg" alt="3D-Printed Mini-Bridge" onerror="this.remove()" />
-            <svg class="thumb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 17h20M4 17v-4M20 17v-4M4 13c4-6 12-6 16 0M8 17v-2M12 17v-3M16 17v-2"/></svg>
-          </div>
-          <div class="project-text">
-          <div class="project-meta">
-            <span class="project-cat">ASCE</span>
-            <span class="project-year">2025 — 2026</span>
-          </div>
-          <h3 class="project-title">3D-Printed Mini-Bridge</h3>
-          <p class="project-desc">Leading a team of 4 designing, fabricating, and testing a 3D-printed mini-bridge that supports 70+ lbs across Civil and Mechanical Engineering.</p>
-          </div>
+        <a class="cycle-card is-cad" href="project-atlas.html" aria-label="Atlas" tabindex="-1" aria-hidden="true">
+          <img loading="lazy" src="media/images/atlas-cad-724.webp" srcset="media/images/atlas-cad-640.webp 640w, media/images/atlas-cad-724.webp 724w" sizes="(max-width:760px) 92vw, 54vw" style="object-position:50% 20%" alt="CAD model of the solar boat" decoding="async">
+          <div class="cycle-big"><p>Aphotic, 2026</p><h3>Atlas</h3><p>A solar-powered boat with a deep keel, now being built.</p></div>
+          <div class="cycle-small"><h3>Atlas</h3></div>
         </a>
-
-        <a class="project reveal" data-disc="structures" href="project-steel-bridge.html">
-          <div class="project-thumb">
-            <span class="index">10 / STRUCTURES</span>
-            <span class="project-metric">7th National</span>
-            <img class="thumb-img" src="media/images/IMG_8065-640.webp" srcset="media/images/IMG_8065-640.webp 640w, media/images/IMG_8065-1000.webp 1000w, media/images/IMG_8065-1600.webp 1600w" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 48vw" data-src="images/IMG_8065.jpg" alt="Steel Bridge" onerror="this.remove()" />
-            <svg class="thumb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 18h18M5 18V9l7-4 7 4v9M9 18v-5M15 18v-5M12 18v-6"/></svg>
-          </div>
-          <div class="project-text">
-          <div class="project-meta">
-            <span class="project-cat">ASCE</span>
-            <span class="project-year">2024 — 2025</span>
-          </div>
-          <h3 class="project-title">Steel Bridge</h3>
-          <p class="project-desc">Built and competed a 200+ lb steel bridge — 7th in Transportation at the 2025 Pacific Southwest Symposium. Hands-on welding, grinding, and metal cutting.</p>
-          </div>
+        <a class="cycle-card" href="project-webb-lamp.html" aria-label="James Webb Lamp" tabindex="-1" aria-hidden="true">
+          <img loading="lazy" src="media/images/IMG_0248-1500.webp" srcset="media/images/IMG_0248-640.webp 640w, media/images/IMG_0248-1000.webp 1000w, media/images/IMG_0248-1500.webp 1500w" sizes="(max-width:760px) 92vw, 54vw" style="object-position:50% 42%" alt="The hexagon lamp glowing blue" decoding="async">
+          <div class="cycle-big"><p>Make and Take workshop, September 2026</p><h3>James Webb Lamp</h3><p>A night lamp shaped like the telescope’s mirror. I designed three versions, then hosted a workshop where people built their own.</p></div>
+          <div class="cycle-small"><h3>James Webb Lamp</h3></div>
         </a>
-
-        <a class="project reveal" data-disc="robotics" href="project-stair-robot.html">
-          <div class="project-thumb">
-            <span class="index">11 / ROBOTICS</span>
-            <span class="project-metric">2nd Fastest</span>
-            <img class="thumb-img" src="media/images/stairmaster-cover-640.webp" srcset="media/images/stairmaster-cover-640.webp 640w, media/images/stairmaster-cover-1000.webp 1000w, media/images/stairmaster-cover-1500.webp 1500w" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 48vw" data-src="images/stairmaster-cover.jpg" alt="Stair-Climbing Robot" onerror="this.remove()" />
-            <svg class="thumb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 20h4v-4h4v-4h4V8h4V4"/><circle cx="6" cy="18" r="1.5"/></svg>
-          </div>
-          <div class="project-text">
-          <div class="project-meta">
-            <span class="project-cat">ME213</span>
-            <span class="project-year">2025</span>
-          </div>
-          <h3 class="project-title">Stair-Climbing Robot</h3>
-          <p class="project-desc">High-torque drivetrain climbing 45° inclines with a fragile payload — 2nd-fastest time in 10 years at the UH ME competition. Onshape design, 6 center-of-mass iterations.</p>
-          </div>
+        <a class="cycle-card" href="project-steel-bridge.html" aria-label="Steel Bridge" tabindex="-1" aria-hidden="true">
+          <img loading="lazy" src="media/images/IMG_8065-1600.webp" srcset="media/images/IMG_8065-640.webp 640w, media/images/IMG_8065-1000.webp 1000w, media/images/IMG_8065-1600.webp 1600w" sizes="(max-width:760px) 92vw, 54vw" style="object-position:50% 55%" alt="The steel bridge team with the bridge" decoding="async">
+          <div class="cycle-big"><p>ASCE, 2024 to 2025</p><h3>Steel Bridge</h3><p>A steel bridge of over 200 lbs that we welded, ground and cut by hand. 7th in Transportation at the 2025 Pacific Southwest Symposium.</p></div>
+          <div class="cycle-small"><h3>Steel Bridge</h3></div>
         </a>
-
-        <a class="project reveal" data-disc="robotics" href="project-first.html">
-          <div class="project-thumb">
-            <span class="index">12 / ROBOTICS</span>
-            <span class="project-metric">Worlds Qual</span>
-            <img class="thumb-img" src="media/images/318f679c-a897-48e1-8fb6-d25ff6b70024-640.webp" srcset="media/images/318f679c-a897-48e1-8fb6-d25ff6b70024-640.webp 640w, media/images/318f679c-a897-48e1-8fb6-d25ff6b70024-1000.webp 1000w, media/images/318f679c-a897-48e1-8fb6-d25ff6b70024-1600.webp 1600w" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 48vw" data-src="images/318f679c-a897-48e1-8fb6-d25ff6b70024.jpg" alt="FIRST Robotics" onerror="this.remove()" />
-            <svg class="thumb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M8 4h8M9 13h.01M15 13h.01M9 17h6"/></svg>
-          </div>
-          <div class="project-text">
-          <div class="project-meta">
-            <span class="project-cat">Robotics</span>
-            <span class="project-year">2021 — 2024</span>
-          </div>
-          <h3 class="project-title">FIRST Robotics</h3>
-          <p class="project-desc">Fabricator and designer across three seasons — World Championship qualification (top &lt;10%) and 18th in division, 10+ hours weekly.</p>
-          </div>
+        <a class="cycle-card" href="project-first.html" aria-label="FIRST Robotics" tabindex="-1" aria-hidden="true">
+          <img loading="lazy" src="media/images/318f679c-a897-48e1-8fb6-d25ff6b70024-1600.webp" srcset="media/images/318f679c-a897-48e1-8fb6-d25ff6b70024-640.webp 640w, media/images/318f679c-a897-48e1-8fb6-d25ff6b70024-1000.webp 1000w, media/images/318f679c-a897-48e1-8fb6-d25ff6b70024-1600.webp 1600w" sizes="(max-width:760px) 92vw, 54vw" style="object-position:50% 50%" alt="The FIRST Robotics team in orange shirts" decoding="async">
+          <div class="cycle-big"><p>2021 to 2024</p><h3>FIRST Robotics</h3><p>Three seasons as a fabricator and designer. We qualified for the World Championship and placed 18th in our division.</p></div>
+          <div class="cycle-small"><h3>FIRST Robotics</h3></div>
         </a>
       </div>
+      <p class="cycle-links"><a href="projects.html">All projects</a><a href="timeline.html">See the timeline</a></p>
     </div>
   </section>
 
   <div id="footer-mount"></div>
-  <script src="js/media.js?v=56"></script>
-  <script src="js/photos.js?v=56"></script>
-  <script src="js/main.js?v=56"></script>
+  <script src="js/media.js?v=57"></script>
+  <script src="js/photos.js?v=57"></script>
+  <script src="js/main.js?v=57"></script>
+  <script src="js/cycle.js?v=57"></script>
 </body>
 </html>

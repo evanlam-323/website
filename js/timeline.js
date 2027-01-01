@@ -2,8 +2,8 @@
    TIMELINE (timeline.html)
    The page is a plain list of projects in the HTML. When there is room
    and motion is allowed, this turns the list into a pinned amber monitor:
-   one glowing strand runs through the years and each project branches off
-   it as you scroll. The last item is the future, so it branches every way.
+   one glowing strand runs through the years. Each project grows out of it
+   as you scroll in, and folds back into it as you scroll on. The last item is the future, so it branches every way.
    Position -1 is the opening: loose threads that pull together into one.
    Each project's extra photos come from js/photos.js.
    To add a project, add an <li class="tl-item"> in timeline.html, oldest
@@ -35,9 +35,15 @@ function startTimeline() {
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
   const mix = (a, b, t) => a + (b - a) * t;
+  // How far project n is out of the strand, 0 to 1, for a scroll position d away from it.
+  const out = d => smooth(((d < 0 ? 0.8 : 0.66) + (d < 0 ? d : -d)) / 0.4);   // arrives early, leaves sooner
+  // Its words leave before the next project's arrive in the same corner.
+  const words = d => smooth((0.46 - Math.abs(d)) / 0.2);
+  // The strand drifts slowly past a project and quicker between two; it never stops or jumps.
+  const drift = p => p - 0.5 * Math.sin(2 * Math.PI * p) / (2 * Math.PI);
   const up = n => (n % 2 === 0 ? -1 : 1);      // branches alternate: up, down, up
 
-  let live = false, onScreen = true, frame = 0, idle = 0, resting = true;
+  let live = false, onScreen = true, frame = 0;
   let pos = first, then = 0, current = null, boot = null, step = 1, top = 0;
   let W, H, cy, nodeX, reach, rise, gap, picW;
 
@@ -111,7 +117,7 @@ function startTimeline() {
       if (!it.files || boot) return;
       if (Math.abs(n - pos) < 1.5) loadShots(it);
       if (n !== current) { if (it.shots.length > 1 && (it.at || it.held) && Math.abs(n - pos) > 0.8) showShot(it, 0); return; }
-      if (it.paused || it.shots.length < 2 || Math.abs(n - pos) > 0.15) return;
+      if (it.paused || it.shots.length < 2 || Math.abs(n - pos) > 0.35) return;
       it.held += dt;
       const next = it.shots[(it.at + 1) % it.shots.length];
       it.bars.children[it.at].style.setProperty('--f', clamp(it.held / HOLD));
@@ -136,7 +142,7 @@ function startTimeline() {
     gap = W * (phone ? 1.05 : 0.75);           // distance between projects
     picW = Math.min(W * (phone ? 0.5 : 0.36), (H / 2 - 46) * 4 / 3, 480);
     root.style.setProperty('--pic-w', picW + 'px');
-    step = window.innerHeight * 0.7;
+    step = window.innerHeight * 1.15;   // scroll distance per project: bigger is slower
     root.style.height = (window.innerHeight + (last - first) * step) + 'px';
     top = root.getBoundingClientRect().top + window.scrollY;
   }
@@ -169,11 +175,12 @@ function startTimeline() {
   }
 
   function draw(t) {
+    const at = drift(pos);
     g.globalCompositeOperation = 'source-over';
     g.clearRect(0, 0, W, H);
 
     // chart paper, sliding with the years, and the two limit lines
-    const cell = 46, off = ((-pos * gap) % cell + cell) % cell;
+    const cell = 46, off = ((-at * gap) % cell + cell) % cell;
     g.lineWidth = 1; g.strokeStyle = 'rgba(255,160,70,.08)'; g.beginPath();
     for (let x = off; x < W; x += cell) { g.moveTo(x, 0); g.lineTo(x, H); }
     for (let y = cy % cell; y < H; y += cell) { g.moveTo(0, y); g.lineTo(W, y); }
@@ -184,11 +191,11 @@ function startTimeline() {
 
     // the main strand; it ends where the future begins
     g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round';
-    const end = Math.min(W + 10, nodeX + (last - pos) * gap);
+    const end = Math.min(W + 10, nodeX + (last - at) * gap);
     for (let f = 0; f < 13; f++) {
       const pts = [], side = f - 6, wild = H * (phoneQuery.matches ? 0.17 : 0.3);
       for (let x = -10; x <= end; x += 9) {
-        const wx = x + pos * gap;
+        const wx = x + at * gap;
         // before the first project the threads run loose
         const loose = wx < 0 ? Math.pow(smooth(-wx / (gap * 0.85)), 1.5) * wild : 0;
         pts.push([x, cy + wave(wx, t) + side * 0.5 +
@@ -204,10 +211,9 @@ function startTimeline() {
     }
 
     items.forEach((it, n) => {
-      const x0 = nodeX + (n - pos) * gap;
+      const x0 = nodeX + (n - at) * gap;
       if (x0 > W + 20 || x0 < -reach * 1.6) return;
-      const wx = n * gap + nodeX, near = clamp(1 - Math.abs(n - pos) * 1.3);
-      const grow = smooth((pos - n + 0.75) / 0.7);
+      const wx = n * gap + nodeX, near = out(n - pos), grow = near;
       if (n === last) {
         for (let b = 0; b < 11; b++) {
           branch(x0, wx, t, { dir: (b - 5) / 5, len: W - nodeX + 60, amp: H * 0.46, grow, hot: 0.35 + (b * 7 % 11) * 0.027, seed: b * 3, threads: 3 });
@@ -224,18 +230,29 @@ function startTimeline() {
     // photos ride the branch tips
     items.forEach((it, n) => {
       if (!it.pic) return;
-      const show = smooth(1.25 - Math.abs(n - pos) * 1.7) * (boot ? 0.55 : 1);
+      const grow = out(n - pos), show = clamp((grow - 0.1) / 0.35) * (boot ? 0.55 : 1);
       it.pic.style.visibility = show > 0.01 ? 'visible' : 'hidden';
       if (show <= 0.01) return;
-      const x = nodeX + (n - pos) * gap + reach - picW / 2;
-      const y = cy + up(n) * rise - picW * 0.375 + wave(n * gap + nodeX + reach, t) * 0.5;
+      // same curve as branch(), so the photo slides along it
+      const x = nodeX + (n - at) * gap + reach * grow - picW / 2;
+      const y = cy + up(n) * rise * Math.pow(grow, 1.75) - picW * 0.375 + wave(n * gap + nodeX + reach * grow, t) * 0.5;
       it.pic.style.opacity = show;
-      it.pic.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${mix(0.6, 1, show)})`;
+      it.pic.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${mix(0.12, 1, grow)})`;
     });
 
     strip.style.setProperty('--at', clamp(pos / last));
 
+    items.forEach((it, n) => {
+      const show = words(n - pos);
+      if (show === it.seen) return;
+      it.seen = show;
+      it.copy.style.opacity = show;
+      it.copy.style.transform = `translateY(${(1 - show) * -up(n) * 26}px)`;   // rises from the strand
+    });
+    intro.style.opacity = boot ? 0 : smooth(1 - (pos - first) * 2.6);
+
     const i = clamp(Math.round(pos), first, last);
+    ghost.style.opacity = boot || i < 0 ? '' : 0.3 * words(i - pos);
     if (i !== current) {
       current = i;
       items.forEach((it, n) => it.copy.classList.toggle('is-current', n === i));
@@ -246,8 +263,7 @@ function startTimeline() {
     }
   }
 
-  /* The picture eases toward the scroll position; scrolling itself is untouched.
-     When scrolling stops between two projects, it settles on the nearer one. */
+  /* The picture eases toward the scroll position and rests wherever scrolling does. */
   function tick(now) {
     const dt = Math.min(50, then ? now - then : 16);
     then = now;
@@ -258,8 +274,8 @@ function startTimeline() {
       return;
     }
     playShots(dt);
-    const goal = resting ? Math.round(rawPos()) : rawPos();
-    pos += (goal - pos) * (1 - Math.exp(-dt / 130));
+    const goal = rawPos();
+    pos += (goal - pos) * (1 - Math.exp(-dt / 200));
     if (Math.abs(goal - pos) < 0.0005) pos = goal;
     draw(now / 1000);
     frame = requestAnimationFrame(tick);
@@ -296,10 +312,52 @@ function startTimeline() {
 
   window.addEventListener('scroll', () => {
     if (window.scrollY > top + 5) endBoot();
-    resting = false;
-    clearTimeout(idle);
-    idle = setTimeout(() => { resting = true; }, 170);
   }, { passive: true });
+
+  /* ---- going sideways: drag or swipe the screen, slide along the year strip, or a trackpad ---- */
+  const nudge = px => window.scrollBy({ top: px, behavior: 'instant' });
+  let drag = null, dragged = false;
+  crt.addEventListener('dragstart', e => { if (live) e.preventDefault(); });
+  crt.addEventListener('pointerdown', e => {
+    dragged = false;
+    if (live && e.button === 0 && !e.target.closest('a, button')) drag = { x: e.clientX, t: e.timeStamp, v: 0 };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!dragged && Math.abs(dx) < 8) return;
+    if (!dragged) { dragged = true; root.classList.add('is-dragging'); }
+    const scale = parseFloat(root.style.getPropertyValue('--s')) || 1;
+    const px = -dx / scale / gap * step;
+    drag.v = mix(drag.v, px / Math.max(1, e.timeStamp - drag.t), 0.5);
+    drag.x = e.clientX; drag.t = e.timeStamp;
+    nudge(px);
+  });
+  const drop = e => {
+    if (drag && dragged && e.type === 'pointerup' && e.timeStamp - drag.t < 60 && Math.abs(drag.v) > 0.2) {
+      window.scrollBy({ top: drag.v * 220, behavior: 'smooth' });   // a flick carries on a little
+    }
+    drag = null;
+    root.classList.remove('is-dragging');
+  };
+  window.addEventListener('pointerup', drop);
+  window.addEventListener('pointercancel', drop);
+  crt.addEventListener('click', e => {   // letting go of a drag is not a click
+    if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; }
+  }, true);
+
+  strip.addEventListener('pointermove', e => {
+    if (!live || !(e.buttons & 1)) return;
+    const r = strip.getBoundingClientRect();
+    const p = clamp((e.clientX - r.left) / r.width * items.length - 0.5, 0, last);
+    window.scrollTo({ top: top + (p - first) * step, behavior: 'instant' });
+  });
+
+  root.addEventListener('wheel', e => {
+    if (!live || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    nudge(e.deltaX);
+  }, { passive: false });
 
   /* ---- clicks and keys ---- */
   items.forEach((it, i) => {
@@ -313,26 +371,31 @@ function startTimeline() {
   });
   document.addEventListener('keydown', e => {
     if (!live || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!onScreen || document.querySelector('.lightbox.open')) return;
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     goTo(Math.round(rawPos()) + (e.key === 'ArrowRight' ? 1 : -1));
     e.preventDefault();
   });
 
   /* ---- on / off: tiny windows and reduced motion keep the plain list ---- */
-  const fits = window.matchMedia('(min-height: 300px) and (prefers-reduced-motion: no-preference)');
+  const fits = window.matchMedia('(min-height: 240px) and (prefers-reduced-motion: no-preference)');
   function setLive() {
     live = fits.matches;
     root.classList.toggle('is-live', live);
     if (live) {
       measure();
-      pos = Math.round(rawPos());
-      if (pos === first && !boot) startBoot();
+      pos = rawPos();
+      if (pos < first + 0.02 && !boot) startBoot();
       current = null;
       draw(0);
     } else {
       endBoot();
       root.style.height = '';
-      items.forEach(it => { if (it.pic) it.pic.removeAttribute('style'); });
+      intro.removeAttribute('style');
+      items.forEach(it => {
+        it.seen = null; it.copy.removeAttribute('style');
+        if (it.pic) it.pic.removeAttribute('style');
+      });
     }
     run();
   }
