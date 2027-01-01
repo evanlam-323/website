@@ -1,10 +1,11 @@
 /* =========================================================
    TIMELINE (timeline.html)
    The page is a plain list of projects in the HTML. When there is room
-   and motion is allowed, this turns the list into a pinned amber monitor:
+   and motion is allowed, this turns the list into a pinned orange monitor:
    one glowing strand runs through the years. Each project grows out of it
    as you scroll in, and folds back into it as you scroll on. The last item is the future, so it branches every way.
    Position -1 is the opening: loose threads that pull together into one.
+   On arrival the picture flies back through the years (no photos) to get there.
    Each project's extra photos come from js/photos.js.
    To add a project, add an <li class="tl-item"> in timeline.html, oldest
    first; the branches, the year strip and the scroll length all follow.
@@ -30,6 +31,7 @@ function startTimeline() {
     title: el.querySelector('h2').textContent,
   }));
   const last = items.length - 1, first = -1;
+  root.style.setProperty('--n', items.length);
   const phoneQuery = window.matchMedia('(max-width: 760px)');
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -167,31 +169,62 @@ function startTimeline() {
           Math.sin(u * 9 + f * 1.9 + o.seed + t * 1.1) * 5 * u * (1 - u * 0.3) + side * 2.4 * u]);
       }
       if (!f) {
-        line(pts, 16, `rgba(255,120,20,${0.07 + 0.1 * o.hot})`);
-        line(pts, 7, `rgba(255,150,50,${0.12 + 0.16 * o.hot})`);
+        line(pts, 16, `rgba(234,74,42,${0.07 + 0.1 * o.hot})`);
+        line(pts, 7, `rgba(255,106,61,${0.12 + 0.16 * o.hot})`);
       }
-      line(pts, f % 3 ? 1.1 : 1.9, `rgba(255,${190 + f * 6},${110 + f * 14},${0.4 + 0.5 * o.hot})`);
+      line(pts, f % 3 ? 1.1 : 1.9, `rgba(255,${140 + f * 13},${100 + f * 18},${0.4 + 0.5 * o.hot})`);
     }
   }
 
+  /* ---- the opening flight: big years strung on the strand, from now back to the first ---- */
+  const years = [...new Set(items.map(it => +it.year).filter(Boolean))];
+  const stops = ['Now'];
+  for (let y = Math.max(...years); y >= Math.min(...years); y--) stops.push(String(y));
+  // flown: 0 at "Now", 1 at the opening. Everything rides on one distance, so nothing jumps at the end.
+  function flight() {
+    const phone = phoneQuery.matches, space = W * (phone ? 0.7 : 0.44), from = W * (phone ? 0.5 : 0.4);
+    return { space, from, size: Math.min(W * (phone ? 0.24 : 0.155), H * 0.5), whole: W * 1.3 + (stops.length - 1) * space - from };
+  }
+  function drawYears(t, f, back) {
+    const gone = f.whole - back;
+    const fade = smooth((0.96 - boot.flown) / 0.2) * mix(1, 0.45, boot.rate - 1);
+    if (fade <= 0) return;
+    g.font = `400 ${f.size}px Righteous, Archivo, sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    stops.forEach((word, k) => {
+      const x = f.from + gone - k * f.space;
+      if (x < -f.space || x > W + f.space) return;
+      const y = cy + f.size * 0.04, blur = boot.speed * 14;      // a short smear while it moves fast
+      for (let b = 4; b >= 0; b--) {
+        if (b && blur < 1) continue;
+        g.fillStyle = `rgba(255,106,61,${(b ? 0.07 : 0.5) * fade})`;
+        g.fillText(word, x - b * blur / 2, y);
+      }
+    });
+  }
+
   function draw(t) {
-    const at = drift(pos);
+    const f = boot && flight(), back = f ? f.whole * (1 - boot.flown) : 0;   // px still to fly
+    const at = drift(pos) + back / gap;
     g.globalCompositeOperation = 'source-over';
     g.clearRect(0, 0, W, H);
 
     // chart paper, sliding with the years, and the two limit lines
     const cell = 46, off = ((-at * gap) % cell + cell) % cell;
-    g.lineWidth = 1; g.strokeStyle = 'rgba(255,160,70,.08)'; g.beginPath();
+    g.lineWidth = 1; g.strokeStyle = 'rgba(255,120,80,.09)'; g.beginPath();
     for (let x = off; x < W; x += cell) { g.moveTo(x, 0); g.lineTo(x, H); }
     for (let y = cy % cell; y < H; y += cell) { g.moveTo(0, y); g.lineTo(W, y); }
     g.stroke();
-    g.strokeStyle = 'rgba(255,70,40,.6)'; g.setLineDash([12, 9]); g.beginPath();
+    g.strokeStyle = 'rgba(255,255,255,.16)'; g.setLineDash([12, 9]); g.beginPath();
     for (const y of [cy - H * 0.12, cy + H * 0.12]) { g.moveTo(0, y); g.lineTo(W, y); }
     g.stroke(); g.setLineDash([]);
 
+    if (f) drawYears(t, f, back);
+
     // the main strand; it ends where the future begins
     g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round';
-    const end = Math.min(W + 10, nodeX + (last - at) * gap);
+    const nowX = f ? f.from + f.whole - back : 0;
+    const end = Math.min(W + 10, f ? nowX : nodeX + (last - at) * gap);
     for (let f = 0; f < 13; f++) {
       const pts = [], side = f - 6, wild = H * (phoneQuery.matches ? 0.17 : 0.3);
       for (let x = -10; x <= end; x += 9) {
@@ -203,14 +236,20 @@ function startTimeline() {
           Math.sin(wx * 0.011 + f * 2.1 + t * (0.7 + f * 0.03)) * (2 + Math.abs(side) * 1.15)]);
       }
       if (f === 6) {
-        line(pts, 46, 'rgba(255,110,10,.07)');
-        line(pts, 24, 'rgba(255,130,30,.12)');
-        line(pts, 9, 'rgba(255,200,130,.35)');
+        line(pts, 46, 'rgba(234,74,42,.12)');
+        line(pts, 24, 'rgba(255,84,40,.18)');
+        line(pts, 9, 'rgba(255,150,110,.4)');
       }
-      line(pts, f % 4 ? 1 : 1.8, `rgba(255,${185 + f * 5},${100 + f * 11},.62)`);
+      line(pts, f % 4 ? 1 : 1.8, `rgba(255,${130 + f * 8},${90 + f * 12},.62)`);
     }
 
-    items.forEach((it, n) => {
+    if (f && nowX < W + 20) {        // the open future the flight leaves behind
+      for (let b = 0; b < 11; b++) {
+        branch(nowX, nowX + at * gap, t, { dir: (b - 5) / 5, len: W - f.from + 60, amp: H * 0.46, grow: 1, hot: 0.35 + (b * 7 % 11) * 0.027, seed: b * 3, threads: 3 });
+      }
+    }
+
+    if (!f) items.forEach((it, n) => {
       const x0 = nodeX + (n - at) * gap;
       if (x0 > W + 20 || x0 < -reach * 1.6) return;
       const wx = n * gap + nodeX, near = out(n - pos), grow = near;
@@ -223,14 +262,14 @@ function startTimeline() {
         branch(x0 + reach * 0.25, wx + reach * 0.25, t, { dir: up(n) * 0.5, len: reach * 0.8, amp: rise * 0.9, grow: clamp(grow * 1.3 - 0.3), hot: near * 0.4, seed: n * 5, threads: 2 });
       }
       const y = cy + wave(wx, t), r = (5 + 9 * near) * (1 + 0.12 * Math.sin(t * 4));
-      g.fillStyle = 'rgba(255,170,70,.28)'; g.beginPath(); g.arc(x0, y, r * 2.2, 0, 7); g.fill();
-      g.fillStyle = '#fff1d0'; g.beginPath(); g.arc(x0, y, r * 0.6, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,106,61,.32)'; g.beginPath(); g.arc(x0, y, r * 2.2, 0, 7); g.fill();
+      g.fillStyle = '#fff6f2'; g.beginPath(); g.arc(x0, y, r * 0.6, 0, 7); g.fill();
     });
 
     // photos ride the branch tips
     items.forEach((it, n) => {
       if (!it.pic) return;
-      const grow = out(n - pos), show = clamp((grow - 0.1) / 0.35) * (boot ? 0.55 : 1);
+      const grow = out(n - pos), show = boot ? 0 : clamp((grow - 0.1) / 0.35);
       it.pic.style.visibility = show > 0.01 ? 'visible' : 'hidden';
       if (show <= 0.01) return;
       // same curve as branch(), so the photo slides along it
@@ -240,7 +279,7 @@ function startTimeline() {
       it.pic.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${mix(0.12, 1, grow)})`;
     });
 
-    strip.style.setProperty('--at', clamp(pos / last));
+    strip.style.setProperty('--at', boot ? 1 - boot.flown : clamp(pos / last));
 
     items.forEach((it, n) => {
       const show = words(n - pos);
@@ -249,10 +288,10 @@ function startTimeline() {
       it.copy.style.opacity = show;
       it.copy.style.transform = `translateY(${(1 - show) * -up(n) * 26}px)`;   // rises from the strand
     });
-    intro.style.opacity = boot ? 0 : smooth(1 - (pos - first) * 2.6);
+    intro.style.opacity = boot ? smooth((boot.flown - 0.9) / 0.1) : smooth(1 - (pos - first) * 2.6);
 
     const i = clamp(Math.round(pos), first, last);
-    ghost.style.opacity = boot || i < 0 ? '' : 0.3 * words(i - pos);
+    ghost.style.opacity = i < 0 ? 0 : 0.3 * words(i - pos);
     if (i !== current) {
       current = i;
       items.forEach((it, n) => it.copy.classList.toggle('is-current', n === i));
@@ -281,10 +320,12 @@ function startTimeline() {
     frame = requestAnimationFrame(tick);
   }
 
-  /* ---- opening: the monitor switches on, then rewinds from the future to the start ---- */
+  /* ---- opening: the monitor switches on, then flies back from now to the start ---- */
+  const WAIT = 600, FLY = 1400;       // ms: a look at "Now", then the flight
   function startBoot() {
-    boot = { t: 0 };
-    pos = last;
+    boot = { t: 0, flown: 0, speed: 0, rate: 1, hurry: false };
+    pos = first;
+    if (document.fonts) document.fonts.load('40px Righteous', 'Now 2021');
     root.classList.add('is-booting');
     items.forEach(it => { const im = it.pic && it.pic.querySelector('img'); if (im) im.loading = 'eager'; });
   }
@@ -297,11 +338,17 @@ function startTimeline() {
   function rewind(dt) {
     if (document.documentElement.classList.contains('is-loading')) return;   // splash still up
     root.classList.add('is-on');
-    boot.t += dt;
-    pos = last - (last - first) * smooth((boot.t - 900) / 2700);
-    if (boot.t >= 3600) { pos = first; endBoot(); }
+    // Someone who starts scrolling early speeds the flight up; it is never cut off half way.
+    boot.rate += ((boot.hurry ? 2 : 1) - boot.rate) * (1 - Math.exp(-dt / 160));
+    if (boot.hurry && boot.t < WAIT) boot.t = WAIT;
+    boot.t += dt * boot.rate;
+    const was = boot.flown;
+    boot.flown = smooth((boot.t - WAIT) / FLY);
+    boot.speed = (boot.flown - was) * 1670 / dt;
+    if (boot.flown >= 1) endBoot();
   }
-  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => window.addEventListener(e, endBoot, { passive: true }));
+  const hurry = () => { if (boot) boot.hurry = true; };
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => window.addEventListener(e, hurry, { passive: true }));
 
   function run() {   // only animate while the monitor is on screen
     const want = live && onScreen;
@@ -311,7 +358,7 @@ function startTimeline() {
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; run(); }).observe(root);
 
   window.addEventListener('scroll', () => {
-    if (window.scrollY > top + 5) endBoot();
+    if (window.scrollY > top + 5) hurry();
   }, { passive: true });
 
   /* ---- going sideways: drag or swipe the screen, slide along the year strip, or a trackpad ---- */

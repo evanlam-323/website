@@ -28,9 +28,6 @@
 .cycle-card.is-cad { background: #fff; }
 .cycle-card.is-cad img { object-fit: contain; padding: 4% 4% 16%; }
 .cycle-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8, 8, 9, .93), rgba(8, 8, 9, .55) 34%, rgba(8, 8, 9, 0) 68%); }
-/* the project in the big spot gets the orange frame */
-.cycle-card::after { box-shadow: inset 0 0 0 0 var(--accent); border-radius: inherit; transition: box-shadow .3s; }
-.cycle-card.s0::after { box-shadow: inset 0 0 0 5px var(--accent); transition: box-shadow .4s .6s; }
 .cycle-card:focus-visible { outline: 4px solid var(--accent); outline-offset: -4px; }
 @media (hover: hover) { .cycle-card:hover img { transform: scale(1.04); } }
 
@@ -50,9 +47,9 @@
 .cycle-bars i.run::before { animation: cycle-fill var(--every) linear forwards; }
 @keyframes cycle-fill { to { transform: none; } }
 
-.cycle-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 44px; margin-top: 26px; font: 800 1.15rem/1.3 var(--font-display); }
-.cycle-links a { border-bottom: 3px solid var(--accent); }
-.cycle-links a:hover { color: #b8330f; }
+.cycle-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin-top: 18px; font: 500 .86rem/1.3 var(--font-body); }
+.cycle-links a { color: #6d6b66; padding: 6px 0; transition: color .2s ease; }
+.cycle-links a:hover { color: #b8330f; text-decoration: underline; text-underline-offset: 5px; }
 
 /* phones: big card on top, the two small ones side by side under it */
 @media (max-width: 760px) {

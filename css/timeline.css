@@ -2,11 +2,11 @@
    TIMELINE (timeline.html)
    First half: the plain list, used for reduced motion, tiny
    windows and no JavaScript. Second half (.is-live): the
-   pinned amber monitor that js/timeline.js draws on.
+   pinned orange monitor that js/timeline.js draws on.
    ========================================================= */
 
 .tl {
-  --amber: #ff9a2e; --amber-2: #ffb04d; --cream: #f3dfb8; --case: #6b4a2b; --glass: #120a04;
+  --amber: var(--accent-2); --amber-2: #ff7a4f; --cream: #f3e9e4; --case: var(--panel); --glass: #0d0908; --ink: #160805;
   --retro: 'Righteous', var(--font-display);
   --s: 1;
   position: relative; background: var(--glass); color: var(--cream);
@@ -19,7 +19,7 @@
 
 .tl-item {
   display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: clamp(24px, 5vw, 64px);
-  align-items: center; padding: 36px 0; border-top: 1px solid rgba(255, 154, 46, .25);
+  align-items: center; padding: 36px 0; border-top: 1px solid rgba(255, 106, 61, .25);
 }
 .tl-pic {
   aspect-ratio: 4 / 3; border: 3px solid var(--amber); border-radius: 14px; overflow: hidden;
@@ -30,13 +30,13 @@
 .tl-pic.is-cad img:first-child, .tl-pic img.is-cad { object-fit: contain; background: #fff; }
 .tl-face {
   height: 100%; display: grid; place-content: center; text-align: center;
-  background: var(--amber-2); color: #2c1a0b; font: 400 1.5rem/1 var(--retro);
+  background: var(--amber-2); color: var(--ink); font: 400 1.5rem/1 var(--retro);
 }
 /* certifications: one sheet of issuer marks, sized to the card so it shrinks with it */
 .tl-pic:has(.tl-certs) { container-type: inline-size; cursor: pointer; }
 .tl-certs {
   height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1px;
-  background: #d8cdb8; color: #2c1a0b; font: 600 4.1cqw/1.25 var(--font-body);
+  background: #d8cdb8; color: var(--ink); font: 600 4.1cqw/1.25 var(--font-body);
 }
 .tl-certs > div { background: #fffaf0; display: grid; align-content: center; justify-items: center; gap: 2.6cqw; text-align: center; padding: 2cqw; }
 .tl-certs img { width: 25cqw; height: auto; object-fit: contain; position: static; }
@@ -48,14 +48,14 @@
   font: 400 .84rem/1.4 var(--font-mono); color: var(--amber);
 }
 .tl-meta b { font-weight: 400; }
-.tl-meta i { font-style: normal; background: var(--amber); color: #2c1a0b; padding: 2px 9px; border-radius: 5px; }
+.tl-meta i { font-style: normal; background: var(--amber); color: var(--ink); padding: 2px 9px; border-radius: 5px; }
 .tl-copy h2 {
   font: 400 clamp(1.5rem, min(4vw, 7vh), 3.3rem)/1 var(--retro); color: var(--amber-2);
   margin: .28em 0 .34em; text-wrap: balance;
 }
 .tl-copy p { max-width: 50ch; font-size: clamp(.92rem, 2.3vh, 1.06rem); line-height: 1.5; }
 .tl-copy a {
-  display: inline-block; margin-top: 10px; padding: 4px 0; font-weight: 600; color: #fff6e0;
+  display: inline-block; margin-top: 10px; padding: 4px 0; font-weight: 600; color: #fff;
   text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 6px;
 }
 .tl-copy a:hover { color: var(--amber-2); }
@@ -75,8 +75,8 @@
 }
 .is-live .tl-crt {
   position: absolute; inset: calc(78px / var(--s)) 12px 56px; max-width: none; margin: 0; padding: 0;
-  border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 5px #2a1a0c;
-  background: radial-gradient(ellipse at 50% 50%, #2c1a0b, var(--glass) 75%);
+  border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,106,61,.3), 0 0 0 6px #060606;
+  background: radial-gradient(ellipse at 50% 50%, #27120c, var(--glass) 75%);
 }
 /* scan lines and the dark curve of the glass */
 .is-live .tl-crt::after {
@@ -95,13 +95,13 @@
   position: absolute; z-index: 3; inset: 0 var(--edge) 0 47%; margin: 0;
   visibility: hidden;
 }
-.is-live:not(.is-booting) .tl-intro.is-current { visibility: visible; animation: tl-in .6s ease; }
-@keyframes tl-in { from { opacity: 0; } }
+.is-live .tl-intro.is-current { visibility: visible; }   /* js/timeline.js fades it in as the flight lands */
+.is-booting .tl-intro { pointer-events: none; }
 .is-live .tl-title { position: absolute; bottom: 62%; margin: 0; font-size: min(9.4vw, calc(19vh / var(--s))); line-height: .9; }
 .is-live .tl-lede { position: absolute; top: 64%; font-size: 1.15rem; }
 .is-live .tl-start {
   display: block; position: absolute; top: calc(64% + 44px); border: 0; border-radius: 9px; cursor: pointer;
-  background: var(--amber-2); color: #2c1a0b; font: 400 1.1rem/1 var(--retro); padding: 14px 24px;
+  background: var(--amber-2); color: var(--ink); font: 400 1.1rem/1 var(--retro); padding: 14px 24px;
 }
 .is-live .tl-start:hover { background: var(--cream); }
 
@@ -113,9 +113,7 @@
   45% { transform: scale(1, .004); opacity: 1; }
   100% { transform: none; opacity: 1; }
 }
-.is-booting .tl-ghost { font-size: min(34vw, calc(44vh / var(--s))); opacity: .55; }
 .is-booting .tl-copy { visibility: hidden; }
-.is-booting:not(.is-on) .tl-ghost, .is-booting:not(.is-on) .tl-pic { opacity: 0 !important; }
 
 .is-live .tl-ghost {
   display: block; position: absolute; left: var(--edge); font: 400 min(24vw, 24vh)/.8 var(--retro);
@@ -133,7 +131,7 @@
 .is-live .tl-copy.is-current { pointer-events: auto; }
 .is-live .tl-pic {
   position: absolute; z-index: 2; left: 0; top: 0; width: var(--pic-w); will-change: transform;
-  box-shadow: 0 0 34px rgba(255, 140, 30, .45);
+  box-shadow: 0 0 34px rgba(255, 90, 45, .4);
 }
 
 .is-live .tl-pic > img { position: absolute; inset: 0; transition: opacity .45s ease; }
@@ -149,22 +147,22 @@
   display: flex; position: absolute; bottom: 0; left: 24px; right: 24px; height: 50px; max-width: 1240px; margin: 0 auto;
 }
 .tl-strip::before, .tl-strip::after {
-  content: ""; position: absolute; top: 12px; height: 4px; border-radius: 2px; background: #2a1a0c;
+  content: ""; position: absolute; top: 12px; height: 4px; border-radius: 2px; background: #3b2a25;
   left: calc(50% / var(--n)); right: calc(50% / var(--n));
 }
 .tl-strip::after { background: var(--amber-2); transform: scaleX(var(--at)); transform-origin: 0 50%; }
 .tl-tick {
   position: relative; z-index: 1; flex: 1 1 0; min-width: 0; background: none; border: 0; cursor: pointer;
-  font: 700 .8rem/1 var(--font-mono); color: #ffe9c4;
+  font: 700 .8rem/1 var(--font-mono); color: #cfc6c2;
 }
 .tl-tick::before {
   content: ""; position: absolute; left: 50%; top: 14px; width: 10px; height: 10px; border-radius: 50%;
-  background: #2a1a0c; transform: translate(-50%, -50%); transition: background .2s ease, box-shadow .2s ease;
+  background: #5a3d34; transform: translate(-50%, -50%); transition: background .2s ease, box-shadow .2s ease;
 }
 .tl-tick.is-major::before { width: 14px; height: 14px; }
 .tl-tick::after { content: attr(data-label); position: absolute; left: 50%; top: 29px; transform: translateX(-50%); }
 .tl-tick:hover::before { background: var(--cream); }
-.tl-tick[aria-current]::before { background: #fff1d0; box-shadow: 0 0 0 4px var(--amber), 0 0 16px 6px rgba(255, 170, 70, .6); }
+.tl-tick[aria-current]::before { background: #fff; box-shadow: 0 0 0 4px var(--amber), 0 0 16px 6px rgba(255, 90, 45, .55); }
 
 @media (max-width: 760px) {
   .is-live .tl-crt { inset: calc(74px / var(--s)) 8px 54px; border-radius: 20px; }
@@ -183,3 +181,6 @@
   .is-live .tl-copy p { font-size: .88rem; line-height: 1.4; }
   .is-live .tl-copy a { margin-top: 2px; }
 }
+
+/* the monitor's case fades into the usual footer, without a line between them */
+.tl.is-live ~ .site-footer { border-top: 0; background: linear-gradient(var(--panel), var(--bg-2) 220px); }
