@@ -2,17 +2,16 @@
    TIMELINE (timeline.html)
    First half: the plain list, used for reduced motion, tiny
    windows and no JavaScript. Second half (.is-live): the
-   pinned orange monitor that js/timeline.js draws on.
+   pinned, full width picture that js/timeline.js draws on.
    ========================================================= */
 
 .tl {
-  --amber: var(--accent-2); --amber-2: #ff7a4f; --cream: #f3e9e4; --case: var(--panel); --glass: #0d0908; --ink: #160805;
-  --retro: 'Righteous', var(--font-display);
+  --amber: var(--accent-2); --amber-2: #ff7a4f; --cream: #f3e9e4; --ink: #0b0b0c;
   --s: 1;
-  position: relative; background: var(--glass); color: var(--cream);
+  position: relative; background: var(--bg); color: var(--cream);
 }
 .tl-crt { max-width: var(--maxw); margin: 0 auto; padding: 130px var(--pad) 90px; }
-.tl-title { font: 400 clamp(2.6rem, 8vw, 5.5rem)/1 var(--retro); color: var(--amber-2); margin-bottom: 14px; }
+.tl-title { font: 900 clamp(2.6rem, 8vw, 5.5rem)/1 var(--font-display); letter-spacing: -.02em; color: #fff; margin-bottom: 14px; }
 .tl-intro { margin-bottom: 48px; }
 .tl-start, .tl-bars { display: none; }
 .tl-canvas, .tl-ghost, .tl-strip { display: none; }
@@ -30,7 +29,7 @@
 .tl-pic.is-cad img:first-child, .tl-pic img.is-cad { object-fit: contain; background: #fff; }
 .tl-face {
   height: 100%; display: grid; place-content: center; text-align: center;
-  background: var(--amber-2); color: var(--ink); font: 400 1.5rem/1 var(--retro);
+  background: var(--amber-2); color: var(--ink); font: 900 1.5rem/1 var(--font-display);
 }
 /* certifications: one sheet of issuer marks, sized to the card so it shrinks with it */
 .tl-pic:has(.tl-certs) { container-type: inline-size; cursor: pointer; }
@@ -41,7 +40,7 @@
 .tl-certs > div { background: #fffaf0; display: grid; align-content: center; justify-items: center; gap: 2.6cqw; text-align: center; padding: 2cqw; }
 .tl-certs img { width: 25cqw; height: auto; object-fit: contain; position: static; }
 .tl-certs svg { width: 27cqw; height: auto; }
-.tl-certs b { font: 400 8.6cqw/1 var(--retro); }
+.tl-certs b { font: 900 8.6cqw/1 var(--font-display); }
 
 .tl-meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
@@ -50,7 +49,7 @@
 .tl-meta b { font-weight: 400; }
 .tl-meta i { font-style: normal; background: var(--amber); color: var(--ink); padding: 2px 9px; border-radius: 5px; }
 .tl-copy h2 {
-  font: 400 clamp(1.5rem, min(4vw, 7vh), 3.3rem)/1 var(--retro); color: var(--amber-2);
+  font: 900 clamp(1.5rem, min(4vw, 7vh), 3.3rem)/1 var(--font-display); letter-spacing: -.02em; color: #fff;
   margin: .28em 0 .34em; text-wrap: balance;
 }
 .tl-copy p { max-width: 50ch; font-size: clamp(.92rem, 2.3vh, 1.06rem); line-height: 1.5; }
@@ -63,30 +62,21 @@
 
 @media (max-width: 760px) { .tl-item { grid-template-columns: minmax(0, 1fr); } }
 
-/* ================= live monitor ================= */
+/* ================= live ================= */
 .is-live .tl-stage {
-  --edge: clamp(20px, 3.4vw, 52px);
-  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--case);
+  --edge: max(var(--pad), calc((100vw - var(--maxw)) / 2 + var(--pad)));   /* lines up with the header */
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg);
 }
 /* --s shrinks everything together when the window is short or zoomed in */
 .is-live .tl-case {
   position: absolute; left: 0; top: 0; width: calc(100% / var(--s)); height: calc(100% / var(--s));
   transform: scale(var(--s)); transform-origin: 0 0;
 }
-.is-live .tl-crt {
-  position: absolute; inset: calc(78px / var(--s)) 12px 56px; max-width: none; margin: 0; padding: 0;
-  border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,106,61,.3), 0 0 0 6px #060606;
-  background: radial-gradient(ellipse at 50% 50%, #27120c, var(--glass) 75%);
-}
-/* scan lines and the dark curve of the glass */
-.is-live .tl-crt::after {
-  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit;
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px);
-  box-shadow: inset 0 0 90px 20px rgba(0,0,0,.6);
-}
+.is-live .tl-crt { position: absolute; inset: calc(72px / var(--s)) 0 64px; max-width: none; margin: 0; padding: 0; overflow: hidden; }
 .is-live .tl-crt { touch-action: pan-y; cursor: grab; }
 .is-dragging .tl-crt, .is-dragging .tl-pic { cursor: grabbing; user-select: none; }
-.is-live .tl-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.is-live .tl-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
 .is-live .tl-list, .is-live .tl-item { display: contents; }
 .is-live .tl-pic--list { display: none; }
 
@@ -97,15 +87,15 @@
 }
 .is-live .tl-intro.is-current { visibility: visible; }   /* js/timeline.js fades it in as the flight lands */
 .is-booting .tl-intro { pointer-events: none; }
-.is-live .tl-title { position: absolute; bottom: 62%; margin: 0; font-size: min(9.4vw, calc(19vh / var(--s))); line-height: .9; }
+.is-live .tl-title { position: absolute; bottom: 62%; margin: 0; font-size: min(8.4vw, calc(18vh / var(--s))); line-height: .9; }
 .is-live .tl-lede { position: absolute; top: 64%; font-size: 1.15rem; }
 .is-live .tl-start {
   display: block; position: absolute; top: calc(64% + 44px); border: 0; border-radius: 9px; cursor: pointer;
-  background: var(--amber-2); color: var(--ink); font: 400 1.1rem/1 var(--retro); padding: 14px 24px;
+  background: var(--amber-2); color: var(--ink); font: 900 1.1rem/1 var(--font-display); padding: 14px 24px;
 }
 .is-live .tl-start:hover { background: var(--cream); }
 
-/* the monitor switching on */
+/* the strand lighting up */
 .is-live .tl-canvas { opacity: 0; }
 .is-live.is-on .tl-canvas { opacity: 1; animation: tl-power .75s cubic-bezier(.2,.7,.2,1) backwards; }
 @keyframes tl-power {
@@ -116,8 +106,8 @@
 .is-booting .tl-copy { visibility: hidden; }
 
 .is-live .tl-ghost {
-  display: block; position: absolute; left: var(--edge); font: 400 min(24vw, 24vh)/.8 var(--retro);
-  color: var(--amber); opacity: .3; user-select: none; white-space: nowrap;
+  display: block; position: absolute; left: var(--edge); font: 900 min(24vw, 24vh)/.8 var(--font-display);
+  letter-spacing: -.03em; color: #fff; opacity: .3; user-select: none; white-space: nowrap;
 }
 .is-live .tl-ghost.is-high { top: clamp(20px, 5vh, 54px); }
 .is-live .tl-ghost.is-low { bottom: clamp(20px, 5vh, 54px); }
@@ -131,7 +121,7 @@
 .is-live .tl-copy.is-current { pointer-events: auto; }
 .is-live .tl-pic {
   position: absolute; z-index: 2; left: 0; top: 0; width: var(--pic-w); will-change: transform;
-  box-shadow: 0 0 34px rgba(255, 90, 45, .4);
+  border: 0; border-radius: 10px; box-shadow: 0 24px 70px rgba(0, 0, 0, .7);
 }
 
 .is-live .tl-pic > img { position: absolute; inset: 0; transition: opacity .45s ease; }
@@ -140,11 +130,11 @@
 .tl-bars i { --f: 0; flex: 1; height: 4px; border-radius: 2px; overflow: hidden; background: rgba(20, 10, 4, .6); }
 .tl-bars i::before { content: ""; display: block; height: 100%; background: var(--amber-2); transform: scaleX(var(--f)); transform-origin: 0 50%; }
 
-/* year strip, set into the case */
+/* year strip */
 .is-live .tl-strip {
   --at: 0;
   touch-action: pan-y;
-  display: flex; position: absolute; bottom: 0; left: 24px; right: 24px; height: 50px; max-width: 1240px; margin: 0 auto;
+  display: flex; position: absolute; bottom: 10px; left: 24px; right: 24px; height: 50px; max-width: 1240px; margin: 0 auto;
 }
 .tl-strip::before, .tl-strip::after {
   content: ""; position: absolute; top: 12px; height: 4px; border-radius: 2px; background: #3b2a25;
@@ -165,10 +155,10 @@
 .tl-tick[aria-current]::before { background: #fff; box-shadow: 0 0 0 4px var(--amber), 0 0 16px 6px rgba(255, 90, 45, .55); }
 
 @media (max-width: 760px) {
-  .is-live .tl-crt { inset: calc(74px / var(--s)) 8px 54px; border-radius: 20px; }
-  .is-live .tl-strip { left: 4px; right: 4px; }
+  .is-live .tl-crt { inset: calc(72px / var(--s)) 0 58px; }
+  .is-live .tl-strip { bottom: 4px; left: 12px; right: 12px; }
   .is-live .tl-intro { left: 20px; }
-  .is-live .tl-title { bottom: 74%; font-size: min(17vw, 13vh); }
+  .is-live .tl-title { bottom: 74%; font-size: min(15vw, 13vh); }
   .is-live .tl-lede { top: 76%; }
   .is-live .tl-start { top: calc(76% + 40px); }
   .is-live .tl-copy p { font-size: .93rem; }
@@ -182,5 +172,5 @@
   .is-live .tl-copy a { margin-top: 2px; }
 }
 
-/* the monitor's case fades into the usual footer, without a line between them */
-.tl.is-live ~ .site-footer { border-top: 0; background: linear-gradient(var(--panel), var(--bg-2) 220px); }
+/* the picture fades into the usual footer, without a line between them */
+.tl.is-live ~ .site-footer { border-top: 0; background: linear-gradient(var(--bg), var(--bg-2) 220px); }

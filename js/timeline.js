@@ -1,7 +1,7 @@
 /* =========================================================
    TIMELINE (timeline.html)
    The page is a plain list of projects in the HTML. When there is room
-   and motion is allowed, this turns the list into a pinned orange monitor:
+   and motion is allowed, this turns the list into a pinned, full width picture:
    one glowing strand runs through the years. Each project grows out of it
    as you scroll in, and folds back into it as you scroll on. The last item is the future, so it branches every way.
    Position -1 is the opening: loose threads that pull together into one.
@@ -140,9 +140,10 @@ function startTimeline() {
     cy = H / 2;
     nodeX = W * (phone ? 0.2 : 0.33);          // where the current project sits
     reach = W * (phone ? 0.5 : 0.38);          // how far a branch runs
-    rise = H * 0.25 + 4;                       // how far it leaves the strand
     gap = W * (phone ? 1.05 : 0.75);           // distance between projects
-    picW = Math.min(W * (phone ? 0.5 : 0.36), (H / 2 - 46) * 4 / 3, 480);
+    const clear = 46;                          // photos never come closer to the strand than this
+    picW = Math.min(W * (phone ? 0.52 : 0.38), (H / 2 - clear - 16) * 4 / 3, 560);
+    rise = Math.max(H * 0.24, clear + picW * 0.375);   // how far a branch leaves the strand
     root.style.setProperty('--pic-w', picW + 'px');
     step = window.innerHeight * 1.15;   // scroll distance per project: bigger is slower
     root.style.height = (window.innerHeight + (last - first) * step) + 'px';
@@ -189,7 +190,7 @@ function startTimeline() {
     const gone = f.whole - back;
     const fade = smooth((0.96 - boot.flown) / 0.2) * mix(1, 0.45, boot.rate - 1);
     if (fade <= 0) return;
-    g.font = `400 ${f.size}px Righteous, Archivo, sans-serif`;
+    g.font = `900 ${f.size}px Archivo, sans-serif`;
     g.textAlign = 'center'; g.textBaseline = 'middle';
     stops.forEach((word, k) => {
       const x = f.from + gone - k * f.space;
@@ -209,16 +210,6 @@ function startTimeline() {
     g.globalCompositeOperation = 'source-over';
     g.clearRect(0, 0, W, H);
 
-    // chart paper, sliding with the years, and the two limit lines
-    const cell = 46, off = ((-at * gap) % cell + cell) % cell;
-    g.lineWidth = 1; g.strokeStyle = 'rgba(255,120,80,.09)'; g.beginPath();
-    for (let x = off; x < W; x += cell) { g.moveTo(x, 0); g.lineTo(x, H); }
-    for (let y = cy % cell; y < H; y += cell) { g.moveTo(0, y); g.lineTo(W, y); }
-    g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,.16)'; g.setLineDash([12, 9]); g.beginPath();
-    for (const y of [cy - H * 0.12, cy + H * 0.12]) { g.moveTo(0, y); g.lineTo(W, y); }
-    g.stroke(); g.setLineDash([]);
-
     if (f) drawYears(t, f, back);
 
     // the main strand; it ends where the future begins
@@ -236,7 +227,7 @@ function startTimeline() {
           Math.sin(wx * 0.011 + f * 2.1 + t * (0.7 + f * 0.03)) * (2 + Math.abs(side) * 1.15)]);
       }
       if (f === 6) {
-        line(pts, 46, 'rgba(234,74,42,.12)');
+        line(pts, 46, 'rgba(234,74,42,.16)');
         line(pts, 24, 'rgba(255,84,40,.18)');
         line(pts, 9, 'rgba(255,150,110,.4)');
       }
@@ -320,12 +311,12 @@ function startTimeline() {
     frame = requestAnimationFrame(tick);
   }
 
-  /* ---- opening: the monitor switches on, then flies back from now to the start ---- */
+  /* ---- opening: the strand lights up, then flies back from now to the start ---- */
   const WAIT = 600, FLY = 1400;       // ms: a look at "Now", then the flight
   function startBoot() {
     boot = { t: 0, flown: 0, speed: 0, rate: 1, hurry: false };
     pos = first;
-    if (document.fonts) document.fonts.load('40px Righteous', 'Now 2021');
+    if (document.fonts) document.fonts.load('900 40px Archivo', 'Now 2021');
     root.classList.add('is-booting');
     items.forEach(it => { const im = it.pic && it.pic.querySelector('img'); if (im) im.loading = 'eager'; });
   }
