@@ -1,5 +1,6 @@
 /* Front page "Selected work": three cards on show, all 12 taking turns.
-   js/cycle.js moves the classes along: s2 (bottom right) > s1 (top right) > s0 (big) > out. */
+   js/cycle.js moves the classes along: s2 (bottom right) > s1 (top right) > s0 mid (small, in the
+   top right corner of the big spot) > s0 (big) > out (off to the left). Timed so no card crosses another. */
 .cycle { background: var(--light); color: #0b0b0c; }
 .cycle-wrap { max-width: var(--maxw); margin: 0 auto; padding: clamp(84px, 12vh, 120px) var(--pad) clamp(70px, 9vw, 120px); }
 #work.cycle { scroll-margin-top: 0; }
@@ -12,16 +13,20 @@
   --bw: calc(58% - var(--gap) / 2); --bh: 100%;                         /* big card */
   --x1: calc(58% + var(--gap) / 2); --y1: 0px;
   --x2: var(--x1); --y2: calc(50% + var(--gap) / 2);
+  --mx: calc(var(--bw) - var(--sw)); --my: 0px;   /* where it lands in the big spot before it grows */
   position: relative; height: clamp(360px, calc(80vh - 84px), 860px); overflow: hidden; border-radius: 14px;
 }
 .cycle-card {
-  --t: .95s cubic-bezier(.6, .02, .2, 1);
+  --e: cubic-bezier(.6, .02, .2, 1); --in: cubic-bezier(.5, 0, .7, .85);
   position: absolute; left: var(--x2); top: calc(100% + var(--gap)); width: var(--sw); height: var(--sh);
   overflow: hidden; border-radius: 14px; background: #111; color: #fff; visibility: hidden; z-index: 1;
 }
-.cycle-card:is(.s0, .s1, .s2, .out) { visibility: visible; transition: left var(--t), top var(--t), width var(--t), height var(--t), opacity .7s, scale var(--t); }
+.cycle-card:is(.s0, .s1, .s2, .out) { visibility: visible; }
 .cycle-card.s0, .cycle-card.out { left: 0; top: 0; width: var(--bw); height: var(--bh); z-index: 3; }
-.cycle-card.out { z-index: 0; scale: .94; opacity: 0; }
+.cycle-card.s0 { --g: .8s cubic-bezier(.22, .7, .2, 1); transition: left var(--g), top var(--g), width var(--g), height var(--g); }   /* the bottom left corner pulls out */
+.cycle-card.s0.mid { left: var(--mx); top: var(--my); width: var(--sw); height: var(--sh); transition: left .55s var(--in); }   /* slide in along the top */
+.cycle-card.out { left: calc(-1 * var(--bw) - var(--gap)); transition: left .55s var(--in); }
+.cycle-card:is(.s1, .s2) { transition: left .7s .5s var(--e), top .7s .5s var(--e); }   /* the right side moves up once there is room */
 .cycle-card.s1 { left: var(--x1); top: var(--y1); z-index: 2; }
 .cycle-card.s2 { top: var(--y2); }
 .cycle-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
@@ -36,8 +41,9 @@
 .cycle-big h3 { font-size: clamp(1.9rem, min(4vw, 7vh), 3.7rem); margin: 6px 0 10px; }
 .cycle-big p:first-child { font-weight: 500; }
 .cycle-big p:last-child { max-width: 52ch; }
-.cycle-card:is(.s0, .out) .cycle-small { opacity: 0; }
-.cycle-card.s0 .cycle-big { opacity: 1; transition: opacity .45s .6s; }
+.cycle-card:is(.s0:not(.mid), .out) .cycle-small { opacity: 0; }
+.cycle-card.s0:not(.mid) .cycle-big { opacity: 1; transition: opacity .45s .45s; }
+.cycle-card.out .cycle-big { opacity: 1; }
 
 /* one line per project, like the photo bars on the About and Timeline pages:
    the current one fills up until the next project comes in. Built by js/cycle.js */
@@ -53,7 +59,11 @@
 
 /* phones: big card on top, the two small ones side by side under it */
 @media (max-width: 760px) {
-  .cycle-stage { --gap: 12px; --bw: 100%; --bh: calc(68% - var(--gap)); --sw: calc(50% - var(--gap) / 2); --sh: 32%; --x1: 0px; --y1: 68%; --x2: calc(50% + var(--gap) / 2); --y2: 68%; height: clamp(440px, calc(100svh - 210px), 720px); }
+  .cycle-stage { --gap: 12px; --bw: 100%; --bh: calc(68% - var(--gap)); --sw: calc(50% - var(--gap) / 2); --sh: 32%; --x1: 0px; --y1: 68%; --x2: calc(50% + var(--gap) / 2); --y2: 68%; --mx: 0px; --my: calc(var(--bh) - var(--sh)); height: clamp(440px, calc(100svh - 210px), 720px); }
+  /* here the next card waits below, so the old one leaves first, then it goes up and its top right corner pulls out */
+  .cycle-card.s0.mid { transition: top .5s .45s var(--in); }
+  .cycle-card.s1 { transition-delay: .9s; }
+  .cycle-card.s2 { transition-delay: 1.3s; }
   .cycle-big { left: 18px; right: 18px; bottom: 16px; }
   .cycle-big h3 { font-size: 2rem; margin-bottom: 0; }
   .cycle-big p:last-child { display: none; }
